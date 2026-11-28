@@ -1,0 +1,58 @@
+diff --git a/src/com/mag/unknownauto/InstallActivity.java b/src/com/mag/unknownauto/InstallActivity.java
+index 48c5c21..9c7d172 100644
+--- a/src/com/mag/unknownauto/InstallActivity.java
++++ b/src/com/mag/unknownauto/InstallActivity.java
+@@ -815,7 +815,52 @@ public final class InstallActivity extends Activity {
+ 
+     /** Runs argv as the shell user through Shizuku; done gets its output on the UI thread. */
+     private void shell(final String[] cmd, final ShellDone done) {
+-        withShell(s -> s.run(cmd), done);
++        // 4optima patch: on Android 16 / HyperOS 3 Shizuku's user service never starts
++        // (RikkaApps/Shizuku#2541), so bindUserService gets no callback. Run the same argv
++        // straight from the Shizuku server (also the shell user); keep the user service
++        // as the fallback.
++        new Thread(() -> {
++            final String out;
++            try {
++                out = runInShizukuServer(cmd);
++            } catch (final Throwable t) {
++                runOnUiThread(() -> {
++                    print("direct Shizuku run failed (" + t + "); trying the user service…");
++                    withShell(s -> s.run(cmd), done);
++                });
++                return;
++            }
++            runOnUiThread(() -> {
++                print("(ran directly through the Shizuku server)");
++                done.done(out);
++            });
++        }).start();
++    }
++
++    /** Runs argv in the Shizuku server process (shell uid); output as ShellService.run gives it. */
++    private static String runInShizukuServer(String[] cmd) throws Exception {
++        java.lang.reflect.Method m = Shizuku.class.getDeclaredMethod(
++                "newProcess", String[].class, String[].class, String.class);
++        m.setAccessible(true);
++        Process p = (Process) m.invoke(null, cmd, null, null);
++        try {
++            p.getOutputStream().close();
++        } catch (Throwable ignore) {
++            // nothing to send
++        }
++        ByteArrayOutputStream b = new ByteArrayOutputStream();
++        byte[] buf = new byte[4096];
++        for (InputStream in : new InputStream[]{p.getInputStream(), p.getErrorStream()}) {
++            int n;
++            while ((n = in.read(buf)) >= 0) {
++                if (b.size() < 256 * 1024) {
++                    b.write(buf, 0, Math.min(n, 256 * 1024 - b.size()));
++                }
++            }
++        }
++        int code = p.waitFor();
++        String s = b.toString("UTF-8");
++        return code == 0 ? s : s + "\n[exit " + code + "]";
+     }
+ 
+     /**

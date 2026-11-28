@@ -22,6 +22,11 @@ jobs:
           ref: ${{ env.UA_COMMIT }}
       - name: Verify commit
         run: test "$(git rev-parse HEAD)" = "$UA_COMMIT"
+      - uses: actions/checkout@v4
+        with:
+          path: own
+      - name: Apply 4optima patch (HyperOS 3 - run via Shizuku server)
+        run: git apply own/hyperos3.patch && rm -rf own && git diff --stat
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete unknownauto-1.6 --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || true
-          gh release create unknownauto-1.6 unknownauto.apk --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "UnknownAuto 1.6 (zbudowany z przejrzanego kodu)" \
-            --notes "Zbudowane z github.com/GitMag/UnknownAuto, commit $UA_COMMIT. SHA-256: $(sha256sum unknownauto.apk | cut -d' ' -f1)" --latest=false
+          gh release delete unknownauto-1.6-p1 --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || true
+          gh release create unknownauto-1.6-p1 unknownauto.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "UnknownAuto 1.6 + poprawka HyperOS 3" \
+            --notes "Zbudowane z github.com/GitMag/UnknownAuto, commit $UA_COMMIT, plus hyperos3.patch z tej gałęzi. SHA-256: $(sha256sum unknownauto.apk | cut -d' ' -f1)" --latest=false
