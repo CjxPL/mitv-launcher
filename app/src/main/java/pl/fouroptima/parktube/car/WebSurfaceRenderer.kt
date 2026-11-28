@@ -20,6 +20,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
@@ -45,7 +46,9 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     private var root: FrameLayout? = null
     private var content: FrameLayout? = null
     private var webView: WebView? = null
-    private var overlay: TextView? = null
+    private var overlay: FrameLayout? = null
+    private var overlayText: TextView? = null
+    private var overlayImage: ImageView? = null
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
@@ -201,13 +204,15 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         }
         contentLayout.addView(web, matchParent())
 
-        val overlayView = TextView(ctx).apply {
-            setBackgroundColor(Color.BLACK)
+        // Nakładka na czas jazdy: tapeta (jeśli dostępna) i krótki podpis na dole.
+        val overlayView = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK) }
+        val image = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        overlayView.addView(image, matchParent())
+        val caption = TextView(ctx).apply {
             setTextColor(Color.WHITE)
-            textSize = 26f
             gravity = Gravity.CENTER
-            setPadding(48, 48, 48, 48)
         }
+        overlayView.addView(caption, matchParent())
         rootLayout.addView(overlayView, matchParent())
 
         p.setContentView(rootLayout)
@@ -218,6 +223,8 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         content = contentLayout
         webView = web
         overlay = overlayView
+        overlayText = caption
+        overlayImage = image
 
         web.loadUrl(currentUrl)
         applyVisibleArea()
@@ -249,13 +256,39 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
 
     private fun applyBlockedState() {
         val o = overlay ?: return
+        val caption = overlayText ?: return
+        val image = overlayImage ?: return
         if (blocked) {
             val sound = if (audioWhileDriving) "\n\nDźwięk gra dalej." else ""
-            o.text = "Wideo tylko na postoju\n\n$blockReason$sound"
+            val background = DriveBackground.load(context, surfaceWidth, surfaceHeight)
+            image.setImageDrawable(background)
+            val lp = caption.layoutParams as FrameLayout.LayoutParams
+            if (background != null) {
+                // Jest tapeta: tylko mały podpis na dole.
+                caption.text = "Wideo tylko na postoju"
+                caption.textSize = 16f
+                caption.setBackgroundColor(0x99000000.toInt())
+                caption.setPadding(24, 12, 24, 12)
+                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                lp.bottomMargin = 32
+            } else {
+                caption.text = "Wideo tylko na postoju\n\n$blockReason$sound"
+                caption.textSize = 26f
+                caption.setBackgroundColor(Color.TRANSPARENT)
+                caption.setPadding(48, 48, 48, 48)
+                lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                lp.gravity = Gravity.CENTER
+                lp.bottomMargin = 0
+            }
+            caption.layoutParams = lp
             o.visibility = View.VISIBLE
             if (!audioWhileDriving) webView?.evaluateJavascript(PAUSE_JS, null)
         } else {
             o.visibility = View.GONE
+            image.setImageDrawable(null)
         }
     }
 
@@ -288,6 +321,8 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         root = null
         content = null
         overlay = null
+        overlayText = null
+        overlayImage = null
         virtualDisplay?.release()
         virtualDisplay = null
     }

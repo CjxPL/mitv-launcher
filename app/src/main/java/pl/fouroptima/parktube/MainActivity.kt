@@ -2,6 +2,11 @@ package pl.fouroptima.parktube
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import pl.fouroptima.parktube.car.DriveBackground
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Button
@@ -14,6 +19,10 @@ import android.widget.TextView
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
+
+    private companion object {
+        const val REQ_PICK_IMAGE = 7
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +58,33 @@ class MainActivity : Activity() {
         layout.addView(Button(this).apply {
             text = "Zaloguj się do YouTube (na telefonie)"
             setOnClickListener {
-                startActivity(android.content.Intent(this@MainActivity, LoginActivity::class.java))
+                startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+            }
+        })
+
+        layout.addView(Button(this).apply {
+            text = "Tło podczas jazdy: tapeta telefonu (nadaj dostęp)"
+            setOnClickListener { openAllFilesAccess() }
+        })
+
+        layout.addView(Button(this).apply {
+            text = "Tło podczas jazdy: wybierz własny obraz"
+            setOnClickListener {
+                startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                    },
+                    REQ_PICK_IMAGE,
+                )
+            }
+        })
+
+        layout.addView(Button(this).apply {
+            text = "Tło podczas jazdy: usuń własny obraz"
+            setOnClickListener {
+                DriveBackground.customFile(this@MainActivity).delete()
+                refreshStatus()
             }
         })
 
@@ -89,9 +124,42 @@ class MainActivity : Activity() {
         refreshStatus()
     }
 
+    /** Tapetę telefonu Android udostępnia tylko aplikacjom z dostępem do wszystkich plików. */
+    private fun openAllFilesAccess() {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+            )
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQ_PICK_IMAGE || resultCode != RESULT_OK || uri == null) return
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                DriveBackground.customFile(this).outputStream().use { input.copyTo(it) }
+            }
+            Toast.makeText(this, "Obraz zapisany", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Nie udało się wczytać obrazu", Toast.LENGTH_LONG).show()
+        }
+        refreshStatus()
+    }
+
     private fun refreshStatus() {
         val gps = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        status.text = if (gps) "✅ Lokalizacja: zgoda nadana" else "⚠️ Brak zgody na lokalizację — bez niej wideo może być stale zablokowane"
+        val background = when {
+            DriveBackground.customFile(this).exists() -> "własny obraz"
+            DriveBackground.canReadWallpaper() -> "tapeta telefonu"
+            else -> "czarny ekran (brak dostępu do tapety i brak własnego obrazu)"
+        }
+        val location = if (gps) "✅ Lokalizacja: zgoda nadana" else "⚠️ Brak zgody na lokalizację — bez niej wideo może być stale zablokowane"
+        status.text = "$location\nTło podczas jazdy: $background"
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
