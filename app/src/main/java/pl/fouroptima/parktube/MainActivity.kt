@@ -46,6 +46,13 @@ class MainActivity : Activity() {
             }
         })
 
+        layout.addView(Button(this).apply {
+            text = "Zaloguj się do YouTube (na telefonie)"
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, LoginActivity::class.java))
+            }
+        })
+
         layout.addView(Switch(this).apply {
             text = "Podczas jazdy zostaw dźwięk (obraz zawsze zasłonięty)"
             isChecked = Prefs.audioWhileDriving(this@MainActivity)
@@ -67,6 +74,8 @@ class MainActivity : Activity() {
                 4. Ustawienia Android Auto → „Dostosuj program uruchamiający" → zaznacz ParkTube.
 
                 5. W aucie uruchom ParkTube. Obraz pojawi się dopiero, gdy auto stoi co najmniej 3 sekundy.
+
+                Logowanie: użyj przycisku „Zaloguj się do YouTube" wyżej, a potem w aucie stuknij „odśwież".
 
                 Sterowanie w aucie: stuknięcie = kliknięcie, przeciągnięcie = przewijanie (po włączeniu trybu przesuwania), przyciski: wstecz, start, szukaj, odśwież.
             """.trimIndent()

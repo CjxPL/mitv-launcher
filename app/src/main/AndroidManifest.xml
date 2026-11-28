@@ -33,6 +33,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:label="Logowanie do YouTube" />
+
         <service
             android:name=".car.ParkTubeCarAppService"
             android:exported="true">

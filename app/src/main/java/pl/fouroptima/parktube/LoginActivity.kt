@@ -1,0 +1,82 @@
+package pl.fouroptima.parktube
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.os.Bundle
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.LinearLayout
+
+/**
+ * Logowanie do YouTube na telefonie. WebView tutaj i WebView na ekranie auta
+ * działają w tej samej aplikacji, więc mają wspólne ciasteczka — po zalogowaniu
+ * tutaj auto też jest zalogowane (po odświeżeniu strony).
+ */
+class LoginActivity : Activity() {
+
+    private lateinit var web: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            // Ten sam identyfikator przeglądarki co w aucie (bez znacznika "wv").
+            settings.userAgentString = settings.userAgentString.replace("; wv", "")
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val scheme = request.url.scheme ?: return true
+                    return scheme != "http" && scheme != "https"
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    CookieManager.getInstance().flush()
+                }
+            }
+        }
+
+        val done = Button(this).apply {
+            text = "Gotowe — wróć"
+            setOnClickListener { finish() }
+        }
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(done, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(web, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        setContentView(layout)
+
+        web.loadUrl(
+            "https://accounts.google.com/ServiceLogin?service=youtube" +
+                "&continue=https%3A%2F%2Fm.youtube.com%2F"
+        )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        CookieManager.getInstance().flush()
+    }
+
+    override fun onDestroy() {
+        CookieManager.getInstance().flush()
+        (web.parent as? ViewGroup)?.removeView(web)
+        web.destroy()
+        super.onDestroy()
+    }
+}
