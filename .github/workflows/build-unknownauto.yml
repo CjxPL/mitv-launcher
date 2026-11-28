@@ -1,0 +1,42 @@
+name: Build UnknownAuto (z przejrzanego kodu)
+
+on:
+  push:
+    branches: [unknownauto]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Commit przejrzany pod kątem bezpieczeństwa 28.11.2026 (wersja 1.6)
+  UA_COMMIT: 537fe4cc1c5b9309d20916f2a77b55385edd3f8c
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: GitMag/UnknownAuto
+          ref: ${{ env.UA_COMMIT }}
+      - name: Verify commit
+        run: test "$(git rev-parse HEAD)" = "$UA_COMMIT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35" > /dev/null
+      - name: Build
+        run: sh ./build.sh
+      - name: Checksum
+        run: sha256sum unknownauto.apk
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete unknownauto-1.6 --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || true
+          gh release create unknownauto-1.6 unknownauto.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "UnknownAuto 1.6 (zbudowany z przejrzanego kodu)" \
+            --notes "Zbudowane z github.com/GitMag/UnknownAuto, commit $UA_COMMIT. SHA-256: $(sha256sum unknownauto.apk | cut -d' ' -f1)" --latest=false
