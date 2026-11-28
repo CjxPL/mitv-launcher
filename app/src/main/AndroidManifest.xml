@@ -2,8 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Szablon nawigacyjny daje aplikacji własną powierzchnię do rysowania na ekranie auta -->
-    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
     <!-- Blokada wideo w czasie jazdy: prędkość z auta, a zapasowo z GPS telefonu -->
     <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
@@ -25,10 +23,6 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
-        <!-- API 5 = obsługa stuknięć w powierzchnię (onClick) -->
-        <meta-data
-            android:name="androidx.car.app.minCarApiLevel"
-            android:value="5" />
 
         <activity
             android:name=".MainActivity"
@@ -44,13 +38,5 @@
             android:exported="false"
             android:label="Logowanie do YouTube" />
 
-        <service
-            android:name=".car.ParkTubeCarAppService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.NAVIGATION" />
-            </intent-filter>
-        </service>
     </application>
 </manifest>
