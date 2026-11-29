@@ -34,6 +34,17 @@
         </activity>
 
         <activity
+            android:name=".SetupActivity"
+            android:exported="false"
+            android:label="Konfiguracja ParkTube" />
+
+        <provider
+            android:name=".adb.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:label="Logowanie" />

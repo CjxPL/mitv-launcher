@@ -7,12 +7,16 @@ android {
     namespace = "pl.fouroptima.parktube"
     compileSdk = 35
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "pl.fouroptima.parktube"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     // Dwie wersje do porównania w aucie:
@@ -62,4 +66,8 @@ dependencies {
     implementation("androidx.car.app:app-projected:1.7.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-common:2.8.7")
+    // Klient ADB (debugowanie bezprzewodowe) — zastępuje Shizuku; przejrzany pod kątem bezpieczeństwa
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.81")
+    implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
 }

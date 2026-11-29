@@ -42,6 +42,11 @@ class MainActivity : Activity() {
         layout.addView(status)
 
         layout.addView(Button(this).apply {
+            text = "Konfiguracja / instalacja (jedna aplikacja)"
+            setOnClickListener { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) }
+        })
+
+        layout.addView(Button(this).apply {
             text = "Nadaj zgody (lokalizacja i prędkość auta)"
             setOnClickListener {
                 requestPermissions(
