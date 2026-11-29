@@ -123,13 +123,11 @@ class MainActivity : Activity() {
 
                 1. Nadaj zgody przyciskiem wyżej. Lokalizacja jest potrzebna do blokady wideo w czasie jazdy.
 
-                2. Otwórz ustawienia Android Auto na telefonie, przewiń na sam dół i stuknij 10 razy w „Wersja". Włączy się tryb programisty.
+                2. Stuknij „Konfiguracja / instalacja” i przejdź kreator (raz na telefonie). ParkTube zainstaluje się sam tak, by Android Auto go przyjął.
 
-                3. Menu (trzy kropki) → Ustawienia programisty → zaznacz „Nieznane źródła".
+                3. Ustawienia Android Auto → „Dostosuj program uruchamiający” → zaznacz ParkTube.
 
-                4. Ustawienia Android Auto → „Dostosuj program uruchamiający" → zaznacz ParkTube.
-
-                5. W aucie uruchom ParkTube. Obraz pojawi się dopiero, gdy auto stoi co najmniej 3 sekundy.
+                4. W aucie uruchom ParkTube. Obraz pojawi się dopiero, gdy auto stoi co najmniej 3 sekundy.
 
                 Logowanie: zaloguj się do serwisu przyciskiem wyżej, a potem w aucie stuknij „odśwież".
 

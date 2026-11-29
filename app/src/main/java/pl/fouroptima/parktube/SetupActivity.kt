@@ -47,10 +47,10 @@ class SetupActivity : Activity() {
                 Robisz to raz na telefonie. Dzięki temu ParkTube sam instaluje się tak,
                 by Android Auto go przyjął — bez dodatkowych aplikacji.
 
-                1. Włącz opcje programisty (Ustawienia → O telefonie → 10× w „Wersja systemu").
-                2. Włącz „Debugowanie bezprzewodowe" (telefon w Wi-Fi) — przycisk niżej otwiera to ustawienie.
-                3. W „Debugowaniu bezprzewodowym" stuknij „Sparuj urządzenie przy pomocy kodu" — pokaże się 6-cyfrowy kod.
-                4. Wpisz ten kod niżej i stuknij „Paruj i połącz".
+                1. Włącz opcje programisty (Ustawienia → O telefonie → 10× w „Wersja systemu”).
+                2. Włącz „Debugowanie bezprzewodowe” (telefon w Wi-Fi) — przycisk niżej otwiera to ustawienie.
+                3. W „Debugowaniu bezprzewodowym” stuknij „Sparuj urządzenie przy pomocy kodu” — pokaże się 6-cyfrowy kod.
+                4. Wpisz ten kod niżej i stuknij „Paruj i połącz”.
             """.trimIndent()
             setPadding(0, pad, 0, pad)
         })
@@ -105,7 +105,7 @@ class SetupActivity : Activity() {
                 if (port > 0) {
                     pairingPort.set(port)
                     if (hostAddress != null) host = hostAddress
-                    runOnUiThread { append("Znaleziono usługę parowania (port $port). Wpisz kod i stuknij „Paruj i połącz".") }
+                    runOnUiThread { append("Znaleziono usługę parowania (port $port). Wpisz kod i stuknij „Paruj i połącz”.") }
                 }
             }.also { it.start() }
         } catch (e: Exception) {
@@ -121,7 +121,7 @@ class SetupActivity : Activity() {
         }
         val port = pairingPort.get()
         if (port <= 0) {
-            append("Jeszcze nie wykryto portu parowania. Upewnij się, że okno „Sparuj urządzenie" jest otwarte, i chwilę poczekaj.")
+            append("Jeszcze nie wykryto portu parowania. Upewnij się, że okno „Sparuj urządzenie” jest otwarte, i chwilę poczekaj.")
             return
         }
         append("Paruję…")
@@ -137,7 +137,7 @@ class SetupActivity : Activity() {
                 append("Sparowano. Łączę…")
                 val connected = adb.autoConnect(this, 10_000)
                 if (connected) {
-                    append("✅ Połączono z telefonem. Teraz stuknij „Zainstaluj ParkTube z oznaczeniem Google Play".")
+                    append("✅ Połączono z telefonem. Teraz stuknij „Zainstaluj ParkTube z oznaczeniem Google Play”.")
                 } else {
                     append("Sparowano, ale nie udało się połączyć. Upewnij się, że debugowanie bezprzewodowe jest włączone, i spróbuj ponownie.")
                 }
