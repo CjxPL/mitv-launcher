@@ -14,6 +14,7 @@ import android.widget.TextView
 import io.github.muntashirakon.adb.android.AdbMdns
 import pl.fouroptima.parktube.adb.AdbManager
 import pl.fouroptima.parktube.adb.Installer
+import pl.fouroptima.parktube.adb.PairingService
 import java.net.InetAddress
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -48,16 +49,20 @@ class SetupActivity : Activity() {
                 by Android Auto go przyjął — bez dodatkowych aplikacji.
 
                 1. Włącz opcje programisty (Ustawienia → O telefonie → 10× w „Wersja systemu”).
-                2. Włącz „Debugowanie bezprzewodowe” (telefon w Wi-Fi) — przycisk niżej otwiera to ustawienie.
-                3. W „Debugowaniu bezprzewodowym” stuknij „Sparuj urządzenie przy pomocy kodu” — pokaże się 6-cyfrowy kod.
-                4. Wpisz ten kod niżej i stuknij „Paruj i połącz”.
+                2. Stuknij „Rozpocznij parowanie” niżej. Otworzy się debugowanie bezprzewodowe — włącz je (telefon w Wi-Fi).
+                3. Stuknij „Sparuj urządzenie przy pomocy kodu” — pokaże się 6-cyfrowy kod.
+                4. NIE wychodząc z tego okna, ściągnij belkę powiadomień i wpisz kod w powiadomieniu ParkTube.
+                5. Gdy powiadomienie napisze „Połączono”, wróć tutaj i stuknij „Zainstaluj ParkTube z oznaczeniem Google Play”.
+
+                Jeśli w powiadomieniu nie da się wpisać kodu: Ustawienia → Powiadomienia → Styl powiadomień → „Android”.
+                Zapasowo: otwórz ustawienia i ParkTube na podzielonym ekranie i wpisz kod w polu niżej.
             """.trimIndent()
             setPadding(0, pad, 0, pad)
         })
 
         layout.addView(Button(this).apply {
-            text = "Otwórz debugowanie bezprzewodowe"
-            setOnClickListener { openWirelessDebugging() }
+            text = "Rozpocznij parowanie (kod w powiadomieniu)"
+            setOnClickListener { startPairing() }
         })
 
         codeField = EditText(this).apply {
@@ -81,6 +86,19 @@ class SetupActivity : Activity() {
 
         setContentView(ScrollView(this).apply { addView(layout) })
         startPairingDiscovery()
+    }
+
+    private fun startPairing() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9)
+            append("Zezwól na powiadomienia i stuknij „Rozpocznij parowanie” jeszcze raz.")
+            return
+        }
+        PairingService.start(this)
+        append("Czekam na okno parowania… Kod wpiszesz w powiadomieniu.")
+        openWirelessDebugging()
     }
 
     private fun openWirelessDebugging() {
