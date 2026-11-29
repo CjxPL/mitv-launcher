@@ -22,7 +22,7 @@ class SearchScreen(
             }
         })
             .setHeaderAction(Action.BACK)
-            .setSearchHint("Szukaj w YouTube")
+            .setSearchHint("Szukaj lub wpisz tekst")
             .setShowKeyboardByDefault(true)
             .setItemList(
                 ItemList.Builder()

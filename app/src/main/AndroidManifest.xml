@@ -36,7 +36,7 @@
         <activity
             android:name=".LoginActivity"
             android:exported="false"
-            android:label="Logowanie do YouTube" />
+            android:label="Logowanie" />
 
     </application>
 </manifest>

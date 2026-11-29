@@ -2,7 +2,6 @@ package pl.fouroptima.parktube.car
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.car.app.AppManager
 import androidx.car.app.CarContext
@@ -27,8 +26,8 @@ import pl.fouroptima.parktube.R
 
 /**
  * Główny ekran w aucie. Szablon nawigacyjny daje nam powierzchnię (Surface),
- * na której rysujemy WebView z m.youtube.com. Przyciski po prawej: wstecz,
- * strona główna, szukaj, odśwież.
+ * na której rysujemy WebView z wybranym serwisem. Przyciski: wstecz,
+ * serwisy, szukaj / wpisz tekst, odśwież.
  */
 class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleObserver {
 
@@ -61,8 +60,8 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     private fun sidePanelTemplate(): Template {
         val items = ItemList.Builder()
             .addItem(row("Wstecz", R.drawable.ic_back) { renderer.goBack() })
-            .addItem(row("Strona główna", R.drawable.ic_home) { renderer.loadUrl(WebSurfaceRenderer.HOME_URL) })
-            .addItem(row("Szukaj", R.drawable.ic_search) { openSearch() })
+            .addItem(row("Serwisy", R.drawable.ic_home) { openServices() })
+            .addItem(row("Szukaj / wpisz tekst", R.drawable.ic_search) { openSearch() })
             .addItem(row("Odśwież", R.drawable.ic_refresh) { renderer.reload() })
             .build()
 
@@ -93,7 +92,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     private fun fullScreenTemplate(): Template {
         val actions = ActionStrip.Builder()
             .addAction(iconAction(R.drawable.ic_back) { renderer.goBack() })
-            .addAction(iconAction(R.drawable.ic_home) { renderer.loadUrl(WebSurfaceRenderer.HOME_URL) })
+            .addAction(iconAction(R.drawable.ic_home) { openServices() })
             .addAction(iconAction(R.drawable.ic_search) { openSearch() })
             .addAction(iconAction(R.drawable.ic_refresh) { renderer.reload() })
             .build()
@@ -115,9 +114,11 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
             CarToast.makeText(carContext, "Wyszukiwanie działa tylko na postoju", CarToast.LENGTH_LONG).show()
             return
         }
-        screenManager.push(SearchScreen(carContext) { query ->
-            renderer.loadUrl("https://m.youtube.com/results?search_query=" + Uri.encode(query))
-        })
+        screenManager.push(SearchScreen(carContext) { query -> renderer.submitText(query) })
+    }
+
+    private fun openServices() {
+        screenManager.push(ServicesScreen(carContext) { service -> renderer.openService(service) })
     }
 
     private fun requestMissingPermissions() {

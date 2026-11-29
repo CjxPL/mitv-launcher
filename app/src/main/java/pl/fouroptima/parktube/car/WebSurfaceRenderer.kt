@@ -14,7 +14,9 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.net.Uri
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -24,9 +26,13 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
+import org.json.JSONObject
+import pl.fouroptima.parktube.Prefs
+import pl.fouroptima.parktube.Service
+import pl.fouroptima.parktube.Services
 
 /**
- * Rysuje WebView z YouTube na powierzchni ekranu auta.
+ * Rysuje WebView z wybranym serwisem wideo na powierzchni ekranu auta.
  *
  * Jak to działa: powierzchnię od Android Auto podpinamy pod prywatny
  * wirtualny wyświetlacz (VirtualDisplay), a na nim pokazujemy okno
@@ -36,7 +42,22 @@ import androidx.car.app.SurfaceContainer
 class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
 
     companion object {
-        const val HOME_URL = "https://m.youtube.com/"
+        private const val TYPE_JS = """function(t){
+            var e=document.activeElement;
+            if(!e||!(e.tagName==='INPUT'||e.tagName==='TEXTAREA')){
+              e=document.querySelector('input[type=search],input[type=text],input[type=email],input:not([type])');
+            }
+            if(!e)return;
+            e.focus();
+            var p=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(p,'value').set.call(e,t);
+            e.dispatchEvent(new Event('input',{bubbles:true}));
+            e.dispatchEvent(new Event('change',{bubbles:true}));
+            ['keydown','keypress','keyup'].forEach(function(k){
+              e.dispatchEvent(new KeyboardEvent(k,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}));
+            });
+            if(e.form&&e.form.requestSubmit){try{e.form.requestSubmit();}catch(x){}}
+        }"""
         private const val PAUSE_JS =
             "document.querySelectorAll('video').forEach(function(v){v.pause();});"
     }
@@ -52,7 +73,9 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
-    private var currentUrl = HOME_URL
+    private var service: Service = Services.current(context)
+    private var currentUrl = service.url
+    private var defaultUserAgent: String? = null
     private var surfaceWidth = 0
     private var surfaceHeight = 0
     private var density = 1f
@@ -142,6 +165,32 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         webView?.reload()
     }
 
+    /** Przełącza serwis (YouTube, Netflix…) i otwiera jego stronę startową. */
+    fun openService(newService: Service) {
+        service = newService
+        Prefs.setServiceId(context, newService.id)
+        applyUserAgent()
+        loadUrl(newService.url)
+    }
+
+    /**
+     * Tekst z klawiatury Android Auto. Na YouTube otwiera wyniki wyszukiwania,
+     * w innych serwisach wpisuje tekst w aktywne pole (albo pierwsze pole tekstowe) i zatwierdza.
+     */
+    fun submitText(text: String) {
+        if (service.id == "youtube") {
+            loadUrl("https://m.youtube.com/results?search_query=" + Uri.encode(text))
+            return
+        }
+        webView?.evaluateJavascript("(" + TYPE_JS + ")(" + JSONObject.quote(text) + ");", null)
+    }
+
+    private fun applyUserAgent() {
+        val web = webView ?: return
+        val base = defaultUserAgent ?: web.settings.userAgentString.also { defaultUserAgent = it }
+        web.settings.userAgentString = Services.userAgent(base, service.desktop)
+    }
+
     fun loadUrl(url: String) {
         currentUrl = url
         webView?.loadUrl(url)
@@ -176,8 +225,6 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
             settings.mediaPlaybackRequiresUserGesture = false
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
-            // Bez znacznika "wv" YouTube traktuje nas jak zwykłą przeglądarkę mobilną.
-            settings.userAgentString = settings.userAgentString.replace("; wv", "")
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
             webViewClient = object : WebViewClient() {
@@ -199,6 +246,11 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
 
                 override fun onHideCustomView() {
                     hideFullscreen()
+                }
+
+                // Serwisy z zabezpieczonym wideo (Netflix, Prime…) proszą o dostęp do modułu DRM.
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    grantDrmOnly(request)
                 }
             }
         }
@@ -226,6 +278,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlayText = caption
         overlayImage = image
 
+        applyUserAgent()
         web.loadUrl(currentUrl)
         applyVisibleArea()
         applyBlockedState()
@@ -240,6 +293,11 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         // Pełny ekran wideo wstawiamy pod nakładkę blokady.
         r.addView(view, r.indexOfChild(blocker), matchParent())
         this.webView?.visibility = View.INVISIBLE
+    }
+
+    private fun grantDrmOnly(request: PermissionRequest) {
+        val drm = PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID
+        if (request.resources.contains(drm)) request.grant(arrayOf(drm)) else request.deny()
     }
 
     private fun pageFinished(view: WebView, url: String) {

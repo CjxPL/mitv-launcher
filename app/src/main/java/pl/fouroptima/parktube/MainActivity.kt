@@ -55,11 +55,27 @@ class MainActivity : Activity() {
             }
         })
 
-        layout.addView(Button(this).apply {
-            text = "Zaloguj się do YouTube (na telefonie)"
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, LoginActivity::class.java))
-            }
+        layout.addView(TextView(this).apply {
+            text = "Logowanie do serwisów (na telefonie)"
+            textSize = 18f
+            setPadding(0, pad, 0, 0)
+        })
+        Services.ALL.forEach { service ->
+            layout.addView(Button(this).apply {
+                text = "Zaloguj: " + service.name
+                setOnClickListener {
+                    startActivity(
+                        Intent(this@MainActivity, LoginActivity::class.java)
+                            .putExtra(LoginActivity.EXTRA_SERVICE, service.id)
+                    )
+                }
+            })
+        }
+
+        layout.addView(TextView(this).apply {
+            text = "Ustawienia"
+            textSize = 18f
+            setPadding(0, pad, 0, 0)
         })
 
         layout.addView(Button(this).apply {
@@ -110,9 +126,11 @@ class MainActivity : Activity() {
 
                 5. W aucie uruchom ParkTube. Obraz pojawi się dopiero, gdy auto stoi co najmniej 3 sekundy.
 
-                Logowanie: użyj przycisku „Zaloguj się do YouTube" wyżej, a potem w aucie stuknij „odśwież".
+                Logowanie: zaloguj się do serwisu przyciskiem wyżej, a potem w aucie stuknij „odśwież".
 
-                Sterowanie w aucie: stuknięcie = kliknięcie, przeciągnięcie = przewijanie (po włączeniu trybu przesuwania), przyciski: wstecz, start, szukaj, odśwież.
+                Serwisy: w aucie przycisk z domkiem otwiera listę serwisów. Nie każdy serwis musi działać — część wymaga własnej aplikacji.
+
+                Sterowanie w aucie: stuknięcie = kliknięcie, przeciągnięcie = przewijanie (po włączeniu trybu przesuwania), przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
             """.trimIndent()
         })
 

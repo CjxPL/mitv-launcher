@@ -12,23 +12,36 @@ import android.widget.Button
 import android.widget.LinearLayout
 
 /**
- * Logowanie do YouTube na telefonie. WebView tutaj i WebView na ekranie auta
+ * Logowanie do wybranego serwisu na telefonie. WebView tutaj i WebView na ekranie auta
  * działają w tej samej aplikacji, więc mają wspólne ciasteczka — po zalogowaniu
  * tutaj auto też jest zalogowane (po odświeżeniu strony).
  */
 class LoginActivity : Activity() {
+
+    companion object {
+        const val EXTRA_SERVICE = "service"
+    }
 
     private lateinit var web: WebView
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val service = Services.byId(intent.getStringExtra(EXTRA_SERVICE))
+        title = "Logowanie: " + service.name
 
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            // Ten sam identyfikator przeglądarki co w aucie (bez znacznika "wv").
-            settings.userAgentString = settings.userAgentString.replace("; wv", "")
+            // Ten sam identyfikator przeglądarki co w aucie.
+            settings.userAgentString = Services.userAgent(settings.userAgentString, service.desktop)
+            if (service.desktop) {
+                settings.useWideViewPort = true
+                settings.loadWithOverviewMode = true
+                settings.setSupportZoom(true)
+                settings.builtInZoomControls = true
+                settings.displayZoomControls = false
+            }
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webViewClient = object : WebViewClient() {
@@ -58,8 +71,12 @@ class LoginActivity : Activity() {
         setContentView(layout)
 
         web.loadUrl(
-            "https://accounts.google.com/ServiceLogin?service=youtube" +
-                "&continue=https%3A%2F%2Fm.youtube.com%2F"
+            if (service.id == "youtube") {
+                "https://accounts.google.com/ServiceLogin?service=youtube" +
+                    "&continue=https%3A%2F%2Fm.youtube.com%2F"
+            } else {
+                service.url
+            }
         )
     }
 
