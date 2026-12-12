@@ -10,6 +10,11 @@ import pl.fouroptima.parktube.car.DriveBackground
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageView
+import android.graphics.Outline
+import android.view.Gravity
+import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -65,17 +70,7 @@ class MainActivity : Activity() {
             textSize = 18f
             setPadding(0, pad, 0, 0)
         })
-        Services.ALL.forEach { service ->
-            layout.addView(Button(this).apply {
-                text = "Zaloguj: " + service.name
-                setOnClickListener {
-                    startActivity(
-                        Intent(this@MainActivity, LoginActivity::class.java)
-                            .putExtra(LoginActivity.EXTRA_SERVICE, service.id)
-                    )
-                }
-            })
-        }
+        Services.ALL.forEach { service -> layout.addView(serviceRow(service, pad)) }
 
         layout.addView(TextView(this).apply {
             text = "Ustawienia"
@@ -150,6 +145,62 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshStatus()
+        refreshServices()
+    }
+
+    private val serviceViews = mutableMapOf<String, Pair<TextView, Button>>()
+
+    /** Wiersz serwisu: ikona, nazwa, status logowania i przycisk. */
+    private fun serviceRow(service: Service, pad: Int): LinearLayout {
+        val dp = resources.displayMetrics.density
+        val icon = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, 8 * dp)
+                }
+            }
+        }
+        ServiceIcons.load(this, service) { icon.setImageBitmap(it) }
+        val name = TextView(this).apply {
+            text = service.name
+            textSize = 17f
+        }
+        val state = TextView(this).apply { textSize = 13f }
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, 0, pad / 2, 0)
+            addView(name)
+            addView(state)
+        }
+        val button = Button(this).apply {
+            setOnClickListener {
+                startActivity(
+                    Intent(this@MainActivity, LoginActivity::class.java)
+                        .putExtra(LoginActivity.EXTRA_SERVICE, service.id)
+                )
+            }
+        }
+        serviceViews[service.id] = state to button
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, pad / 2, 0, pad / 2)
+            addView(icon, LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()))
+            addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(button)
+        }
+    }
+
+    private fun refreshServices() {
+        Services.ALL.forEach { service ->
+            val (state, button) = serviceViews[service.id] ?: return@forEach
+            val (label, color) = ServiceStatus.label(this, service)
+            state.text = label
+            state.setTextColor(color)
+            button.text = if (ServiceStatus.state(service) == ServiceStatus.State.LOGGED_IN) "Otwórz" else "Zaloguj"
+        }
     }
 
     /** Tapetę telefonu Android udostępnia tylko aplikacjom z dostępem do wszystkich plików. */

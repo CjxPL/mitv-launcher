@@ -10,7 +10,10 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import pl.fouroptima.parktube.Service
-import pl.fouroptima.parktube.Services
+import pl.fouroptima.parktube.ServiceIcons
+import pl.fouroptima.parktube.ServiceStatus
+import androidx.car.app.model.CarIcon
+import androidx.core.graphics.drawable.IconCompat
 
 /** Lista serwisów wideo do wyboru na ekranie auta. */
 class ServicesScreen(
@@ -28,10 +31,15 @@ class ServicesScreen(
         }
         val current = Services.current(carContext)
         val items = ItemList.Builder()
-        Services.ALL.take(limit).forEach { service ->
+        ServiceStatus.sortedForCar(carContext).take(limit).forEach { service ->
+            val row = Row.Builder()
+                .setTitle(if (service.id == current.id) service.name + "  ✓" else service.name)
+            ServiceIcons.cached(carContext, service)?.let {
+                row.setImage(CarIcon.Builder(IconCompat.createWithBitmap(it)).build(), Row.IMAGE_TYPE_ICON)
+            }
+            if (ServiceStatus.state(service) == ServiceStatus.State.LOGGED_IN) row.addText("Zalogowano")
             items.addItem(
-                Row.Builder()
-                    .setTitle(if (service.id == current.id) service.name + "  ✓" else service.name)
+                row
                     .setOnClickListener {
                         screenManager.pop()
                         onPick(service)

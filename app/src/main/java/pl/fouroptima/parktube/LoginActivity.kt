@@ -32,6 +32,7 @@ class LoginActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val service = Services.byId(intent.getStringExtra(EXTRA_SERVICE))
+        ServiceStatus.markLoginVisit(this, service.id)
         title = "Logowanie: " + service.name
 
         web = WebView(this).apply {
