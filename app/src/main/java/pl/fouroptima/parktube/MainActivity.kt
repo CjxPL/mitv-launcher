@@ -281,7 +281,11 @@ class MainActivity : Activity() {
             else -> "czarny ekran (brak dostępu do tapety i brak własnego obrazu)"
         }
         val location = if (gps) "✅ Lokalizacja: zgoda nadana" else "⚠️ Brak zgody na lokalizację — bez niej wideo może być stale zablokowane"
-        status.text = "$location\nTło podczas jazdy: $background"
+        val carData = getSharedPreferences("parktube", MODE_PRIVATE).getString("car_data_report", null)
+        val carText = if (carData == null) {
+            "\n\nDane z auta: test jeszcze nie był uruchomiony (w aucie przycisk „i” po prawej)."
+        } else "\n\nDane z auta (ostatni test):\n$carData"
+        status.text = "$location\nTło podczas jazdy: $background$carText"
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

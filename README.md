@@ -74,6 +74,8 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 
 **Podgląd bez auta:** na ekranie głównym aplikacji stuknij „Podgląd panelu podróży (bez auta)”. Panel otworzy się poziomo na telefonie z udawaną jazdą (ruszenie, zakręt, hamowanie, postój). Możesz przełączać tryby i włączyć dźwięk.
 
+**Test danych z auta:** w aucie przycisk „i” po prawej stronie ekranu otwiera listę danych, które samochód przekazuje przez Android Auto (model, paliwo i zasięg, przebieg, prędkość, czujniki, lokalizacja). Wynik ostatniego testu widać też na ekranie głównym aplikacji na telefonie.
+
 **Tryby panelu:** Eco, Normal i Sport. Przełączasz je w aucie przyciskiem z tarczą (po prawej stronie ekranu) albo w aplikacji na telefonie.
 
 - **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.

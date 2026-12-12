@@ -70,6 +70,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
                 val mode = Prefs.nextDriveMode(carContext)
                 CarToast.makeText(carContext, "Tryb panelu: " + Prefs.driveModeName(mode), CarToast.LENGTH_SHORT).show()
             })
+            .addAction(iconAction(R.drawable.ic_info) { screenManager.push(CarDataScreen(carContext)) })
             .build()
 
         return NavigationTemplate.Builder()

@@ -76,6 +76,8 @@ Once you pull away, a trip panel replaces the video:
 
 **Preview without a car:** on the app's main screen tap "Podgląd panelu podróży (bez auta)" (trip panel preview). The panel opens in landscape on your phone with a simulated drive (pull-away, corner, braking, stop). You can switch modes and turn on the sound.
 
+**Car data test:** in the car, the "i" button on the right of the screen opens a list of the data your car shares through Android Auto (model, fuel and range, odometer, speed, sensors, location). The latest result is also shown on the app's main screen on your phone.
+
 **Panel modes:** Eco, Normal and Sport. Switch them in the car with the dial button (right side of the screen) or in the phone app.
 
 - **Eco:** stricter smoothness thresholds (0.10 and 0.20 g) and the share of time driven smoothly.
