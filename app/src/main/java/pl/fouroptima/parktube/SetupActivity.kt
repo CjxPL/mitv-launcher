@@ -84,7 +84,7 @@ class SetupActivity : Activity() {
         log = TextView(this).apply { setPadding(0, pad, 0, 0) }
         layout.addView(log)
 
-        setContentView(ScrollView(this).apply { addView(layout) })
+        SystemBars.setContent(this, ScrollView(this).apply { addView(layout) })
         startPairingDiscovery()
     }
 

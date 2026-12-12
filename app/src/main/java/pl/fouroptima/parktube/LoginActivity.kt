@@ -3,6 +3,7 @@ package pl.fouroptima.parktube
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
@@ -12,6 +13,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 
 /**
  * Logowanie do wybranego serwisu na telefonie. WebView tutaj i WebView na ekranie auta
@@ -65,19 +67,29 @@ class LoginActivity : Activity() {
             }
         }
 
-        val done = Button(this).apply {
-            text = "Gotowe — wróć"
-            setOnClickListener { finish() }
+        val pad = (8 * resources.displayMetrics.density).toInt()
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(pad * 2, pad, pad, pad)
+            addView(TextView(context).apply {
+                text = title
+                textSize = 18f
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(Button(context).apply {
+                text = "Gotowe"
+                setOnClickListener { finish() }
+            })
         }
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(done, LinearLayout.LayoutParams(
+            addView(header, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(web, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
-        setContentView(layout)
+        SystemBars.setContent(this, layout)
 
         web.loadUrl(
             if (service.id == "youtube") {

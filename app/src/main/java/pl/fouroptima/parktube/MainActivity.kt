@@ -137,7 +137,7 @@ class MainActivity : Activity() {
             """.trimIndent()
         })
 
-        setContentView(ScrollView(this).apply { addView(layout) })
+        SystemBars.setContent(this, ScrollView(this).apply { addView(layout) })
     }
 
     override fun onResume() {
