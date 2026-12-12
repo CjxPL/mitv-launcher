@@ -72,8 +72,6 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 
 **Okno mapy:** po prawej stronie panelu jest mapa okolicy (OpenStreetMap) obrócona w kierunku jazdy, z Twoją pozycją i okręgiem 250 m. Nie pokazuje trasy ani korków. W aplikacji na telefonie możesz zamienić ją z powrotem na horyzont wysokości.
 
-**Wskazówki z Map Google (funkcja próbna):** po nadaniu dostępu do powiadomień ParkTube czyta powiadomienie nawigacji Map Google i pokazuje następny skręt, odległość i godzinę przyjazdu. Czyta tylko to jedno powiadomienie i niczego nie wysyła poza telefon. Ekran główny aplikacji pokazuje, co ostatnio odczytano.
-
 **Tryby panelu:** Eco, Normal i Sport. Przełączasz je w aucie przyciskiem z tarczą (po prawej stronie ekranu) albo w aplikacji na telefonie.
 
 - **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.
