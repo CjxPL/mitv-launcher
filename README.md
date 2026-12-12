@@ -1,42 +1,108 @@
 # ParkTube
 
-YouTube na ekranie Android Auto — tylko na postoju.
+**Polski** | [English](README.en.md)
 
-## Jak to działa
+ParkTube pokazuje YouTube i inne serwisy wideo na ekranie Android Auto, gdy samochód stoi. Obraz zajmuje cały ekran, tak jak Mapy Google. W czasie jazdy obraz jest zasłonięty, a wideo zatrzymane.
 
-- Aplikacja zgłasza się w Android Auto jako aplikacja z własną powierzchnią rysowania (szablon nawigacyjny z biblioteki Car App Library).
-- Na tej powierzchni pokazuje WebView z `m.youtube.com` (wirtualny wyświetlacz + okno Presentation).
-- Stuknięcia i przewijanie z ekranu auta trafiają do strony.
-- Wyszukiwanie korzysta z klawiatury Android Auto.
+Aplikacja jest nieoficjalna i nie ma jej w Sklepie Google Play. Instalujesz ją na własną odpowiedzialność.
+
+## Czego potrzebujesz
+
+- Telefon z Androidem 11 lub nowszym (wymagane debugowanie bezprzewodowe).
+- Samochód z Android Auto (przewodowym lub bezprzewodowym).
+- Sieć Wi-Fi na czas jednorazowej konfiguracji (wystarczy domowa).
+- Około 10 minut.
+
+## Pobieranie
+
+Najnowsza wersja: **[ParkTube.apk](https://github.com/CjxPL/mitv-launcher/releases/download/parktube-latest/ParkTube.apk)**
+
+Strona wydania: <https://github.com/CjxPL/mitv-launcher/releases/tag/parktube-latest>
+
+## Instalacja
+
+### 1. Zainstaluj plik APK
+
+1. Otwórz link do `ParkTube.apk` na telefonie i pobierz plik.
+2. Otwórz pobrany plik. Jeśli telefon zapyta, zezwól przeglądarce (lub menedżerowi plików) na instalowanie nieznanych aplikacji.
+3. Stuknij „Zainstaluj”.
+
+### 2. Nadaj zgody
+
+Otwórz ParkTube na telefonie i stuknij **„Nadaj zgody (lokalizacja i prędkość auta)”**. Lokalizacja jest potrzebna do blokady wideo w czasie jazdy.
+
+Opcjonalnie: **„Tło podczas jazdy: tapeta telefonu”** pokazuje Twoją tapetę zamiast wideo, gdy jedziesz. Wymaga dostępu do plików.
+
+### 3. Przejdź kreator konfiguracji (raz)
+
+Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator instaluje ParkTube ponownie, tym razem z oznaczeniem Sklepu Play. Robi to przez debugowanie bezprzewodowe, bez komputera i dodatkowych aplikacji.
+
+1. Włącz opcje programisty: **Ustawienia → O telefonie → stuknij 10 razy w „Numer kompilacji”** (na telefonach Xiaomi: „Wersja systemu”).
+2. W ParkTube stuknij **„Konfiguracja / instalacja”**. Zezwól na powiadomienia, bo w nich wpiszesz kod. Potem stuknij **„Rozpocznij parowanie”**. Otworzą się ustawienia debugowania bezprzewodowego. Włącz je.
+3. Stuknij **„Sparuj urządzenie przy pomocy kodu”**. Pojawi się 6-cyfrowy kod.
+4. **Nie zamykaj okna z kodem.** Ściągnij belkę powiadomień i wpisz kod w powiadomieniu ParkTube.
+5. Gdy powiadomienie pokaże „Połączono”, wróć do ParkTube i stuknij **„Zainstaluj ParkTube z oznaczeniem Google Play”**. Potwierdź instalację na telefonie.
+6. Po komunikacie „Gotowe” możesz wyłączyć debugowanie bezprzewodowe.
+
+### 4. Włącz ParkTube w Android Auto
+
+1. Otwórz ustawienia Android Auto na telefonie (Ustawienia → Połączone urządzenia → Android Auto, albo wyszukaj „Android Auto”).
+2. Stuknij **„Dostosuj program uruchamiający”** i zaznacz **ParkTube**.
+
+### 5. Uruchom w aucie
+
+1. Podłącz telefon do auta i otwórz ParkTube na ekranie Android Auto.
+2. Obraz pojawi się, gdy auto stoi co najmniej 3 sekundy.
+
+## Korzystanie
+
+- **Logowanie:** zaloguj się do serwisu w aplikacji na telefonie, potem w aucie stuknij „Odśwież”.
+- **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video i inne). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
+- **Sterowanie:** stuknięcie to kliknięcie. Przewijanie działa po włączeniu trybu przesuwania. Przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
+- **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 
 ## Blokada w czasie jazdy
 
-Obraz jest widoczny tylko wtedy, gdy auto stoi co najmniej 3 sekundy.
+- Prędkość pochodzi z auta, a zapasowo z GPS telefonu.
+- Powyżej około 5 km/h obraz jest zasłaniany od razu, a wideo zatrzymywane.
+- Brak danych o prędkości przez 10 sekund też włącza blokadę.
+- Android Auto nie podaje aplikacjom informacji o biegu ani hamulcu ręcznym, więc postój na światłach odblokuje obraz. Nie oglądaj filmów, gdy prowadzisz.
 
-- Prędkość bierzemy z auta, a zapasowo z GPS telefonu.
-- Powyżej ok. 5 km/h ekran jest zasłaniany od razu, a wideo zatrzymywane.
-- Brak danych o prędkości przez 10 s = blokada.
-- W aplikacji na telefonie można włączyć opcję „zostaw dźwięk podczas jazdy" — obraz i tak jest zasłonięty.
+## Aktualizacja
 
-Ograniczenie: Android Auto nie podaje aplikacjom informacji o biegu ani hamulcu ręcznym, więc postój na światłach też odblokuje obraz.
+1. Pobierz nowy `ParkTube.apk` z linku wyżej i zainstaluj go na starą wersję.
+2. Instalacja z przeglądarki usuwa oznaczenie Sklepu Play, więc powtórz krok 3 (kreator). Jeśli telefon jest już sparowany, zwykle wystarczy włączyć debugowanie bezprzewodowe i stuknąć „Zainstaluj ParkTube z oznaczeniem Google Play”.
 
-## Budowanie
+## Gdy coś nie działa
 
-Każdy push uruchamia GitHub Actions (`.github/workflows/build.yml`). Gotowy plik APK jest w zakładce Actions → ostatnie uruchomienie → Artifacts → `ParkTube-debug-apk`.
-
-Lokalnie: `./gradlew assembleDebug`.
-
-## Instalacja i włączenie w aucie
-
-1. Zainstaluj APK na telefonie i otwórz ParkTube — nadaj zgody.
-2. Ustawienia Android Auto → na dole stuknij 10 razy w „Wersja" (tryb programisty).
-3. Menu (trzy kropki) → Ustawienia programisty → zaznacz „Nieznane źródła".
-4. Ustawienia Android Auto → „Dostosuj program uruchamiający" → zaznacz ParkTube.
-5. W aucie uruchom ParkTube.
+| Problem | Rozwiązanie |
+| --- | --- |
+| Nie da się wpisać kodu w powiadomieniu | Na telefonach Xiaomi: Ustawienia → Powiadomienia → Styl powiadomień → „Android”. Albo otwórz ustawienia i ParkTube na podzielonym ekranie i wpisz kod w polu w kreatorze. |
+| „Nie wykryto portu parowania” | Okno „Sparuj urządzenie” musi być otwarte, a telefon połączony z Wi-Fi. Poczekaj kilka sekund. |
+| ParkTube nie pojawia się w Android Auto | Sprawdź krok 4. Jeśli nadal go nie ma: w ustawieniach Android Auto stuknij 10 razy w „Wersja”, potem menu (trzy kropki) → Ustawienia programisty → zaznacz „Nieznane źródła”. |
+| Czarny ekran lub komunikat o jeździe na postoju | Sprawdź, czy ParkTube ma zgodę na lokalizację. |
+| Serwis się nie ładuje | Stuknij „Odśwież”. Niektóre serwisy nie działają w przeglądarce i wymagają własnej aplikacji. |
 
 ## Znane ograniczenia
 
-- Aplikacja tylko do użytku własnego. Sklep Google Play jej nie przyjmie (wideo w Android Auto nie jest dozwoloną kategorią).
-- Logowanie na konto Google w WebView zwykle jest blokowane przez Google — działa YouTube bez logowania.
-- Reklamy YouTube są wyświetlane normalnie.
-- Nietestowane jeszcze na prawdziwym aucie.
+- Aplikacji nie będzie w Sklepie Google Play, bo Google nie dopuszcza wideo w Android Auto.
+- Reklamy YouTube wyświetlają się normalnie.
+- Po uruchomieniu ParkTube zajmuje miejsce nawigacji, więc Mapy Google nie prowadzą w tym czasie na ekranie auta.
+
+## Prywatność
+
+ParkTube nie wysyła danych na żadne serwery autora. Logowanie do serwisów odbywa się bezpośrednio na ich stronach. Debugowanie bezprzewodowe jest potrzebne tylko do instalacji i można je potem wyłączyć.
+
+## Budowanie ze źródeł
+
+Kod jest w gałęzi `parktube`. Każdy push uruchamia GitHub Actions, które buduje APK i publikuje go w wydaniu `parktube-latest`.
+
+Lokalnie:
+
+```bash
+git clone -b parktube https://github.com/CjxPL/mitv-launcher.git
+cd mitv-launcher
+./gradlew assembleDebug
+```
+
+Plik wynikowy: `app/build/outputs/apk/debug/app-debug.apk`.

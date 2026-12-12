@@ -15,26 +15,8 @@ android {
         applicationId = "pl.fouroptima.parktube"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.6.0"
-    }
-
-    // Dwie wersje do porównania w aucie:
-    //  nav – pełny ekran, ale zajmuje miejsce nawigacji (dotychczasowa)
-    //  poi – zwykła aplikacja z panelem bocznym, instaluje się obok jako "ParkTube 2"
-    flavorDimensions += "layout"
-    productFlavors {
-        create("nav") {
-            dimension = "layout"
-            resValue("bool", "side_panel", "false")
-            resValue("string", "app_name", "ParkTube")
-        }
-        create("poi") {
-            dimension = "layout"
-            applicationIdSuffix = ".poi"
-            resValue("bool", "side_panel", "true")
-            resValue("string", "app_name", "ParkTube 2")
-        }
+        versionCode = 7
+        versionName = "0.7.0"
     }
 
     // Stały klucz, żeby kolejne wersje instalowały się jako aktualizacja.
