@@ -65,7 +65,9 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 
 ## Trip panel while driving
 
-Once you pull away, a trip panel replaces the video:
+Once you pull away, a trip panel replaces the video. The whole screen changes colour with the mode (Eco teal, Normal navy, Sport red) and the road in the background moves at the speed of the car. The three main panels are slightly translucent: the centre one is pushed forward, the side ones angle outwards.
+
+- **Weather on top:** temperature, description, wind, a warning (for example possible black ice) and a heads-up about rain or snow in the next 2 hours.
 
 - **G-meter:** the dot shows the force you feel when braking (up), accelerating (down) and cornering. Green is smooth, orange is noticeable, red is harsh.
 - **Driving smoothness (0–100):** fewer hard braking, acceleration and cornering moments mean a higher score. It appears after 30 seconds of driving.
@@ -74,11 +76,11 @@ Once you pull away, a trip panel replaces the video:
 
 **Map window:** the right side of the panel shows a map of your surroundings (OpenStreetMap), rotated to your heading, with your position and a 250 m ring. It shows no route and no traffic. You can switch it back to the altitude horizon in the phone app.
 
-**Preview without a car:** on the app's main screen tap "Podgląd panelu podróży (bez auta)" (trip panel preview). The panel opens in landscape on your phone with a simulated drive (pull-away, corner, braking, stop). You can switch modes and turn on the sound.
+**Preview without a car:** on the app's main screen tap "Podgląd panelu podróży (bez auta)" (trip panel preview). The panel opens in landscape on your phone with a simulated drive (pull-away, corner, braking, stop). You can switch modes with the slider and turn on the sound.
 
 **Car data test:** in the car, the "i" button on the right of the screen opens a list of the data your car shares through Android Auto (model, fuel and range, odometer, speed, sensors, location). The latest result is also shown on the app's main screen on your phone.
 
-**Panel modes:** Eco, Normal and Sport. Switch them in the car with the dial button (right side of the screen) or in the phone app.
+**Panel modes:** Eco, Normal and Sport. Switch them with the slider at the bottom left of the panel (tap a mode name), in the car also with the dial button on the right side of the screen, or in the phone app.
 
 - **Eco:** stricter smoothness thresholds (0.10 and 0.20 g) and the share of time driven smoothly.
 - **Normal:** thresholds of 0.15 and 0.30 g, with the smoothness score in the centre.
@@ -118,7 +120,7 @@ You can turn the panel off in the phone app. You will then see your wallpaper or
 
 ## Privacy
 
-ParkTube sends no data to any server run by its author. You sign in to services directly on their own websites. Wireless debugging is only needed for installation and can be turned off afterwards.
+ParkTube sends no data to any server run by its author. For the weather it fetches data from the free Open-Meteo service, sending only your position rounded to about 1 km, at most every 15 minutes. The map comes from OpenStreetMap. You sign in to services directly on their own websites. Wireless debugging is only needed for installation and can be turned off afterwards.
 
 ## Building from source
 

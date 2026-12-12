@@ -146,7 +146,8 @@ class TripTracker(private val context: Context) : SensorEventListener {
 
     // ---------- Podgląd na telefonie: udawana jazda ----------
 
-    private var demo = false
+    var demo = false
+        private set
     private var demoStart = 0L
     private var demoLast = 0L
     private var demoLat = 52.2495

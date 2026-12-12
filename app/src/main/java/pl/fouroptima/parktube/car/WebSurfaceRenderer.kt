@@ -131,7 +131,12 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     override fun onStableAreaChanged(stableArea: Rect) = Unit
 
     override fun onClick(x: Float, y: Float) {
-        if (blocked) return
+        if (blocked) {
+            // W czasie jazdy dotyk obsługuje tylko suwak trybu na panelu podróży.
+            val panel = tripPanel
+            if (panel != null && panel.visibility == View.VISIBLE) panel.handleTap(x, y)
+            return
+        }
         val target = root ?: return
         val t = SystemClock.uptimeMillis()
         dispatchTouch(target, MotionEvent.ACTION_DOWN, x, y, t, t)

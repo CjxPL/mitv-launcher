@@ -36,7 +36,7 @@ class PreviewActivity : Activity() {
         val dp = resources.displayMetrics.density
 
         val panel = TripPanelView(this, tracker).apply {
-            caption = "Podgląd · jazda udawana"
+            caption = "Podgląd · jazda udawana · tryb zmienisz suwakiem"
             setPadding((28 * dp).toInt(), (8 * dp).toInt(), (28 * dp).toInt(), (4 * dp).toInt())
         }
 
@@ -57,7 +57,6 @@ class PreviewActivity : Activity() {
             fun add(v: View) = addView(v, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = gap })
-            add(button(modeLabel()) { b -> Prefs.nextDriveMode(this@PreviewActivity); b.text = modeLabel() })
             add(button(soundLabel()) { b ->
                 Prefs.nextSound(this@PreviewActivity)
                 b.text = soundLabel()
@@ -80,7 +79,6 @@ class PreviewActivity : Activity() {
         hideSystemBars()
     }
 
-    private fun modeLabel() = "Tryb: " + Prefs.driveModeName(Prefs.driveMode(this))
     private fun soundLabel() = "Dźwięk: " + Prefs.soundName(Prefs.sound(this))
 
     @Suppress("DEPRECATION")

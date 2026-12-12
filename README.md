@@ -63,7 +63,9 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 
 ## Panel podróży w czasie jazdy
 
-Po ruszeniu zamiast wideo pojawia się panel podróży:
+Po ruszeniu zamiast wideo pojawia się panel podróży. Cały ekran zmienia kolory razem z trybem (Eco turkusowy, Normal granatowy, Sport czerwony), a droga w tle porusza się z prędkością auta. Trzy główne panele są lekko przezroczyste: środkowy jest wysunięty do przodu, boczne odchylone na zewnątrz.
+
+- **Pogoda na górze:** temperatura, opis, wiatr, ostrzeżenie (np. możliwa gołoledź) i zapowiedź opadów na najbliższe 2 godziny.
 
 - **G-metr:** kropka pokazuje przeciążenie przy hamowaniu (w górę), przyspieszaniu (w dół) i w zakrętach. Kolor: zielony płynnie, pomarańczowy wyraźnie, czerwony ostro.
 - **Płynność jazdy (0–100):** im mniej gwałtownych hamowań, przyspieszeń i ostrych zakrętów, tym wyższy wynik. Pojawia się po 30 sekundach jazdy.
@@ -72,11 +74,11 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 
 **Okno mapy:** po prawej stronie panelu jest mapa okolicy (OpenStreetMap) obrócona w kierunku jazdy, z Twoją pozycją i okręgiem 250 m. Nie pokazuje trasy ani korków. W aplikacji na telefonie możesz zamienić ją z powrotem na horyzont wysokości.
 
-**Podgląd bez auta:** na ekranie głównym aplikacji stuknij „Podgląd panelu podróży (bez auta)”. Panel otworzy się poziomo na telefonie z udawaną jazdą (ruszenie, zakręt, hamowanie, postój). Możesz przełączać tryby i włączyć dźwięk.
+**Podgląd bez auta:** na ekranie głównym aplikacji stuknij „Podgląd panelu podróży (bez auta)”. Panel otworzy się poziomo na telefonie z udawaną jazdą (ruszenie, zakręt, hamowanie, postój). Możesz przełączać tryby suwakiem i włączyć dźwięk.
 
 **Test danych z auta:** w aucie przycisk „i” po prawej stronie ekranu otwiera listę danych, które samochód przekazuje przez Android Auto (model, paliwo i zasięg, przebieg, prędkość, czujniki, lokalizacja). Wynik ostatniego testu widać też na ekranie głównym aplikacji na telefonie.
 
-**Tryby panelu:** Eco, Normal i Sport. Przełączasz je w aucie przyciskiem z tarczą (po prawej stronie ekranu) albo w aplikacji na telefonie.
+**Tryby panelu:** Eco, Normal i Sport. Przełączasz je suwakiem w lewym dolnym rogu panelu (dotknij nazwy trybu), w aucie także przyciskiem z tarczą po prawej stronie ekranu albo w aplikacji na telefonie.
 
 - **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.
 - **Normal:** progi 0,15 i 0,30 g, na środku wynik płynności.
@@ -116,7 +118,7 @@ Panel można wyłączyć w aplikacji na telefonie. Wtedy w czasie jazdy widać t
 
 ## Prywatność
 
-ParkTube nie wysyła danych na żadne serwery autora. Logowanie do serwisów odbywa się bezpośrednio na ich stronach. Debugowanie bezprzewodowe jest potrzebne tylko do instalacji i można je potem wyłączyć.
+ParkTube nie wysyła danych na żadne serwery autora. Do pogody pobiera dane z darmowego serwisu Open-Meteo, wysyłając tylko pozycję zaokrągloną do ok. 1 km, nie częściej niż co 15 minut. Mapa pochodzi z OpenStreetMap. Logowanie do serwisów odbywa się bezpośrednio na ich stronach. Debugowanie bezprzewodowe jest potrzebne tylko do instalacji i można je potem wyłączyć.
 
 ## Budowanie ze źródeł
 

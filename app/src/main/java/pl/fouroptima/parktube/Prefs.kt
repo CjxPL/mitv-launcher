@@ -45,6 +45,10 @@ object Prefs {
         return next
     }
 
+    fun setDriveMode(ctx: Context, mode: String) {
+        if (mode in DRIVE_MODES) ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_DRIVE_MODE, mode).apply()
+    }
+
     fun driveModeName(mode: String): String = when (mode) { "eco" -> "Eco"; "sport" -> "Sport"; else -> "Normal" }
 
     private const val KEY_SOUND = "sound"
