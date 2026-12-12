@@ -2,6 +2,8 @@ package pl.fouroptima.parktube.car
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -12,6 +14,12 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import java.util.Locale
+import pl.fouroptima.parktube.NavHint
+import pl.fouroptima.parktube.NavHints
+import pl.fouroptima.parktube.Prefs
+import kotlin.math.PI
+import kotlin.math.ln
+import kotlin.math.tan
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.cos
@@ -61,6 +69,23 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tiles = MapTiles(context)
+    private val tilePaint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        // Jasne kafelki → ciemna mapa: mało koloru, odwrócona jasność, lekko niebieski odcień.
+        val matrix = ColorMatrix().apply { setSaturation(0.2f) }
+        matrix.postConcat(
+            ColorMatrix(
+                floatArrayOf(
+                    -0.8f, 0f, 0f, 0f, 215f,
+                    0f, -0.8f, 0f, 0f, 225f,
+                    0f, 0f, -0.8f, 0f, 240f,
+                    0f, 0f, 0f, 1f, 0f,
+                )
+            )
+        )
+        colorFilter = ColorMatrixColorFilter(matrix)
+    }
+    private val iconPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
     private val shape = Path()
     private val box = RectF()
@@ -123,8 +148,7 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
             drawGMeter(canvas, s, pal, gcx, cy, gr)
             drawGReadout(canvas, s, pal, gcx + gr + 16f * u, cy, LEFT, u)
             val hcx = l + w - side - gr
-            drawHorizon(canvas, s, pal, hcx, cy, gr)
-            drawAltReadout(canvas, s, hcx - gr - 16f * u, cy, RIGHT, u)
+            drawRight(canvas, s, pal, hcx, cy, gr, hcx - gr - 16f * u, cy, RIGHT, u)
         } else {
             // Ekran 16:9: liczby pod przyrządami, żeby wykorzystać wysokość.
             val ringD = min(bodyH * 0.94f, w * 0.44f)
@@ -139,8 +163,7 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
             drawGMeter(canvas, s, pal, gcx, gcy, gd / 2f)
             drawGReadout(canvas, s, pal, gcx, top + gd, CENTER, u)
             val hcx = l + w - pad - sideW / 2f
-            drawHorizon(canvas, s, pal, hcx, gcy, gd / 2f)
-            drawAltReadout(canvas, s, hcx, top + gd, CENTER, u)
+            drawRight(canvas, s, pal, hcx, gcy, gd / 2f, hcx, top + gd, CENTER, u)
         }
         drawFooter(canvas, s, pal, l + w * 0.02f, t + bodyH, w * 0.96f, fh)
     }
@@ -296,6 +319,145 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
                 "Maks. " + num(s.peakG, 2) + " g", MUTED,
             )
         }
+    }
+
+    // ---------- Prawy przyrząd: okno mapy albo horyzont ----------
+
+    private fun drawRight(
+        canvas: Canvas, s: TripSnapshot, pal: Palette, cx: Float, cy: Float, r: Float,
+        rx: Float, ry: Float, align: Int, u: Float,
+    ) {
+        val lat = s.lat
+        val lon = s.lon
+        if (Prefs.mapWindow(context) && lat != null && lon != null) {
+            val nav = NavHints.current
+            drawMap(canvas, s, pal, cx, cy, r, lat, lon, nav)
+            if (nav != null) {
+                val eta = nav.eta.split("·").firstOrNull()?.trim().orEmpty()
+                readout(
+                    canvas, rx, ry, align, u, "Następny skręt",
+                    nav.title, "", pal.main,
+                    shorten(nav.text), TEXT, if (eta.isEmpty()) "" else "Przyjazd $eta", MUTED,
+                )
+            } else {
+                drawAltReadout(canvas, s, rx, ry, align, u)
+            }
+        } else {
+            drawHorizon(canvas, s, pal, cx, cy, r)
+            drawAltReadout(canvas, s, rx, ry, align, u)
+        }
+    }
+
+    private fun shorten(value: String) = if (value.length > 16) value.take(15) + "…" else value
+
+    /**
+     * Okno mapy: okolica z OpenStreetMap obrócona w kierunku jazdy, pozycja auta poniżej środka,
+     * okrąg 250 m. Kafelki są jasne, więc filtr kolorów robi z nich ciemną mapę.
+     */
+    private fun drawMap(
+        canvas: Canvas, s: TripSnapshot, pal: Palette, cx: Float, cy: Float, r: Float,
+        lat: Double, lon: Double, nav: NavHint?,
+    ) {
+        val ri = r * 0.852f
+        val bearing = s.bearingDeg ?: 0f
+        ticks(canvas, cx, cy, r)
+
+        // Znacznik północy na obwodzie.
+        canvas.save()
+        canvas.rotate(-bearing, cx, cy)
+        shape.reset()
+        shape.moveTo(cx, cy - r * 0.90f)
+        shape.lineTo(cx - r * 0.035f, cy - r * 0.985f)
+        shape.lineTo(cx + r * 0.035f, cy - r * 0.985f)
+        shape.close()
+        fill.shader = null
+        fill.color = TEXT
+        canvas.drawPath(shape, fill)
+        canvas.restore()
+
+        canvas.save()
+        clip.reset()
+        clip.addCircle(cx, cy, ri, Path.Direction.CW)
+        canvas.clipPath(clip)
+        fill.color = 0xFF0A1018.toInt()
+        canvas.drawRect(cx - ri, cy - ri, cx + ri, cy + ri, fill)
+
+        val zoom = 16
+        val count = (1 shl zoom).toDouble()
+        val latRad = Math.toRadians(lat)
+        val xt = (lon + 180.0) / 360.0 * count
+        val yt = (1.0 - ln(tan(latRad) + 1.0 / cos(latRad)) / PI) / 2.0 * count
+        val metersPerPixel = 156543.03392 * cos(latRad) / count
+        val scale = (ri / (300.0 / metersPerPixel)).toFloat()
+        val my = cy + ri * 0.2f
+
+        canvas.save()
+        canvas.translate(cx, my)
+        canvas.rotate(-bearing)
+        canvas.scale(scale, scale)
+        val reach = ri * 1.25f / scale
+        val x0 = floor((xt * 256.0 - reach) / 256.0).toInt()
+        val x1 = floor((xt * 256.0 + reach) / 256.0).toInt()
+        val y0 = floor((yt * 256.0 - reach) / 256.0).toInt()
+        val y1 = floor((yt * 256.0 + reach) / 256.0).toInt()
+        for (tx in x0..x1) {
+            for (ty in y0..y1) {
+                val tile = tiles.get(zoom, tx, ty) ?: continue
+                canvas.drawBitmap(tile, ((tx - xt) * 256.0).toFloat(), ((ty - yt) * 256.0).toFloat(), tilePaint)
+            }
+        }
+        canvas.restore()
+
+        // Przyciemnienie przy krawędzi, żeby mapa wtapiała się w panel.
+        fill.color = BG
+        fill.shader = RadialGradient(
+            cx, cy, ri,
+            intArrayOf(0x0005070A, 0x0005070A, 0xD905070A.toInt()), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, ri, fill)
+        fill.shader = null
+
+        val hair = max(1.5f, r * 0.006f)
+        val ring = (250.0 / metersPerPixel).toFloat() * scale
+        stroke.color = TICK
+        stroke.alpha = 255
+        stroke.strokeWidth = hair
+        stroke.pathEffect = DashPathEffect(floatArrayOf(r * 0.01f, r * 0.03f), 0f)
+        canvas.drawCircle(cx, my, ring, stroke)
+        stroke.pathEffect = null
+        label(canvas, "250 m", cx + ring * 0.72f, my - ring * 0.72f, r * 0.058f, MUTED, LEFT, 0f)
+
+        // Pozycja auta.
+        val glow = r * 0.16f
+        fill.color = pal.main
+        fill.shader = RadialGradient(
+            cx, my, glow, intArrayOf((pal.main and 0x00FFFFFF) or (0x8C shl 24), pal.main and 0x00FFFFFF),
+            null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, my, glow, fill)
+        fill.shader = null
+        fill.color = pal.main
+        shape.reset()
+        shape.moveTo(cx, my - r * 0.10f)
+        shape.lineTo(cx + r * 0.065f, my + r * 0.07f)
+        shape.lineTo(cx, my + r * 0.03f)
+        shape.lineTo(cx - r * 0.065f, my + r * 0.07f)
+        shape.close()
+        canvas.drawPath(shape, fill)
+
+        // Strzałka manewru z powiadomienia Map Google.
+        val icon = nav?.icon
+        if (icon != null) {
+            val size = ri * 0.34f
+            box.set(cx - size / 2f, cy - ri * 0.80f, cx + size / 2f, cy - ri * 0.80f + size)
+            canvas.drawBitmap(icon, null, box, iconPaint)
+        }
+        label(canvas, "© OpenStreetMap", cx, cy + ri * 0.90f, r * 0.045f, MUTED, CENTER, 0f)
+        canvas.restore()
+
+        stroke.color = LINE
+        stroke.strokeWidth = hair
+        canvas.drawCircle(cx, cy, ri, stroke)
     }
 
     // ---------- Horyzont wysokości ----------
@@ -475,7 +637,10 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
         when (s.mode) {
             "eco" -> cell(canvas, x + cw * 4 + inset, y, h, "Płynnie", s.calmPct?.toString() ?: "—", "% czasu")
             "sport" -> cell(canvas, x + cw * 4 + inset, y, h, "Płynność", s.smoothness?.toString() ?: "—", "/100")
-            else -> {
+            else -> if (NavHints.current != null && Prefs.mapWindow(context)) {
+                val parts = NavHints.current?.eta.orEmpty().split("·").map { it.trim() }
+                cell(canvas, x + cw * 4 + inset, y, h, "Przyjazd", parts.getOrNull(0).orEmpty().ifEmpty { "—" }, parts.getOrNull(2) ?: parts.getOrNull(1).orEmpty())
+            } else {
                 val b = s.bearingDeg
                 val degrees = if (b != null) String.format(pl, "%03d°", ((b.roundToInt() % 360) + 360) % 360) else ""
                 cell(canvas, x + cw * 4 + inset, y, h, "Kierunek", if (b != null) compass(b) else "—", degrees)
@@ -549,7 +714,13 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
         text.letterSpacing = 0f
         text.textAlign = Paint.Align.LEFT
         text.textSize = big
-        val vw = text.measureText(value)
+        var valueSize = big
+        var vw = text.measureText(value)
+        val room = (if (below) 300f else 150f) * u
+        if (vw > room) {
+            valueSize = big * room / vw
+            vw = room
+        }
         val unitSize = 24f * u
         text.textSize = unitSize
         val uw = text.measureText(unit)
@@ -559,7 +730,7 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
             RIGHT -> x - vw - gap - uw
             else -> x - (vw + gap + uw) / 2f
         }
-        text.textSize = big
+        text.textSize = valueSize
         text.color = valueColor
         canvas.drawText(value, start, valueY, text)
         text.textSize = unitSize

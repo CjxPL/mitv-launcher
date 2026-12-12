@@ -69,4 +69,14 @@ object Prefs {
     fun setSoundVolume(ctx: Context, value: Int) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt(KEY_SOUND_VOLUME, value).apply()
     }
+
+    private const val KEY_MAP_WINDOW = "map_window"
+
+    /** Prawy przyrząd panelu: okno mapy (domyślnie) albo horyzont wysokości. */
+    fun mapWindow(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_MAP_WINDOW, true)
+
+    fun setMapWindow(ctx: Context, value: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_MAP_WINDOW, value).apply()
+    }
 }

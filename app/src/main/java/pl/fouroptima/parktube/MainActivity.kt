@@ -93,6 +93,23 @@ class MainActivity : Activity() {
             }
         })
 
+        layout.addView(Switch(this).apply {
+            text = "Okno mapy w panelu (wyłączone = horyzont wysokości)"
+            isChecked = Prefs.mapWindow(this@MainActivity)
+            setPadding(0, pad, 0, pad)
+            setOnCheckedChangeListener { _, checked -> Prefs.setMapWindow(this@MainActivity, checked) }
+        })
+        layout.addView(Button(this).apply {
+            text = "Wskazówki z Map Google: nadaj dostęp do powiadomień"
+            setOnClickListener {
+                try {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Otwórz Ustawienia → Powiadomienia → Dostęp do powiadomień", Toast.LENGTH_LONG).show()
+                }
+            }
+        })
+
         layout.addView(Button(this).apply {
             text = "Dźwięk przyspieszenia w trybie Sport: " + Prefs.soundName(Prefs.sound(this@MainActivity))
             setOnClickListener {
@@ -270,7 +287,11 @@ class MainActivity : Activity() {
             else -> "czarny ekran (brak dostępu do tapety i brak własnego obrazu)"
         }
         val location = if (gps) "✅ Lokalizacja: zgoda nadana" else "⚠️ Brak zgody na lokalizację — bez niej wideo może być stale zablokowane"
-        status.text = "$location\nTło podczas jazdy: $background"
+        val nav = if (NavHints.accessGranted(this)) {
+            "Wskazówki z Map Google: dostęp nadany. Ostatnio odczytane: " +
+                NavHints.lastRaw.ifEmpty { "nic (uruchom nawigację w Mapach)" }
+        } else "Wskazówki z Map Google: brak dostępu do powiadomień"
+        status.text = "$location\nTło podczas jazdy: $background\n$nav"
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

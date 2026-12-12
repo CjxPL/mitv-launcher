@@ -72,6 +72,10 @@ Once you pull away, a trip panel replaces the video:
 - **Trip:** time, distance and average moving speed.
 - **Altitude horizon:** an instrument styled like an aircraft attitude indicator, except the line is sea level. The higher you drive, the further the "sea" drops below the car symbol; below sea level the symbol goes underwater. The symbol tilts with the road, and the readout shows altitude (above or below sea level), road gradient ("pod górę 4%" = uphill 4%) and heading. Altitude and gradient come from GPS, so they are approximate (usually off by a few to a dozen or so metres).
 
+**Map window:** the right side of the panel shows a map of your surroundings (OpenStreetMap), rotated to your heading, with your position and a 250 m ring. It shows no route and no traffic. You can switch it back to the altitude horizon in the phone app.
+
+**Google Maps hints (experimental):** once you grant notification access, ParkTube reads the Google Maps navigation notification and shows the next turn, the distance and the arrival time. It reads only that one notification and sends nothing off the phone. The app's main screen shows what was last read.
+
 **Panel modes:** Eco, Normal and Sport. Switch them in the car with the dial button (right side of the screen) or in the phone app.
 
 - **Eco:** stricter smoothness thresholds (0.10 and 0.20 g) and the share of time driven smoothly.

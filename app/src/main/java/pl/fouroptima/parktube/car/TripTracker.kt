@@ -41,6 +41,9 @@ data class TripSnapshot(
     val bearingDeg: Float?,
     /** Nachylenie drogi w % z wysokości GPS na ostatnich ~300 m (przybliżone). */
     val gradientPct: Float?,
+    /** Ostatnia pozycja z GPS, do okna mapy. */
+    val lat: Double?,
+    val lon: Double?,
     /** Tryb panelu: eco, normal albo sport. Od niego zależą progi i to, co jest na środku. */
     val mode: String,
     val calmG: Float,
@@ -198,6 +201,8 @@ class TripTracker(private val context: Context) : SensorEventListener {
             altitudeIsMsl = altitudeIsMsl,
             bearingDeg = bearingDeg,
             gradientPct = gradientPct,
+            lat = lastLocation?.latitude,
+            lon = lastLocation?.longitude,
             mode = mode,
             calmG = calmG,
             harshG = harshG,
