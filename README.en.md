@@ -58,7 +58,7 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 
 ## Using the app
 
-- **Signing in:** sign in to a service in the app on your phone, then tap "Odśwież" (Refresh) in the car. The service list on the phone shows each service's icon and status: "Zalogowano" (signed in; checked reliably for YouTube and Netflix) or the date you last signed in (other services). In the car, signed-in services come first.
+- **Signing in:** sign in to a service in the app on your phone, then tap "Odśwież" (Refresh) in the car. The service list on the phone shows each service's icon and status: "Zalogowano" (signed in). The app checks YouTube and Netflix by itself. For other services it asks whether you are signed in when you leave the sign-in window and remembers your answer. In the car, signed-in services come first.
 - **Services:** the house button opens the service list (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Not every service will work, as some require their own app.
 - **Controls:** a tap is a click. Scrolling works after you turn on pan mode. Buttons: back, services, search / type text, refresh.
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.

@@ -33,8 +33,26 @@ object ServiceStatus {
 
     private const val FILE = "parktube"
 
-    fun state(service: Service): State {
-        val (url, names) = markers[service.id] ?: return State.UNKNOWN
+    fun hasMarker(service: Service): Boolean = service.id in markers
+
+    /** Dla serwisów bez znanego ciasteczka: odpowiedź użytkownika po wyjściu z okna logowania. */
+    fun setConfirmed(ctx: Context, id: String, loggedIn: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putBoolean("confirmed_$id", loggedIn).apply()
+    }
+
+    fun state(ctx: Context, service: Service): State {
+        val known = markers[service.id]
+        if (known == null) {
+            val prefs = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            val key = "confirmed_" + service.id
+            return when {
+                !prefs.contains(key) -> State.UNKNOWN
+                prefs.getBoolean(key, false) -> State.LOGGED_IN
+                else -> State.LOGGED_OUT
+            }
+        }
+        val (url, names) = known
         val cookies = try { CookieManager.getInstance().getCookie(url) } catch (_: Exception) { null }
             ?: return State.LOGGED_OUT
         val present = cookies.split(";").map { it.trim().substringBefore("=") }.toSet()
@@ -52,8 +70,8 @@ object ServiceStatus {
     /** Tekst i kolor statusu do listy na telefonie. */
     fun label(ctx: Context, service: Service): Pair<String, Int> {
         val last = lastLoginVisit(ctx, service.id)
-        return when (state(service)) {
-            State.LOGGED_IN -> "Zalogowano" to 0xFF3DDC97.toInt()
+        return when (state(ctx, service)) {
+            State.LOGGED_IN -> (if (hasMarker(service)) "Zalogowano" else "Zalogowano (potwierdzone przez Ciebie)") to 0xFF3DDC97.toInt()
             State.LOGGED_OUT -> "Nie zalogowano" to 0xFFFFB547.toInt()
             State.UNKNOWN -> if (last > 0) {
                 "Logowano " + SimpleDateFormat("dd.MM.yyyy", Locale("pl", "PL")).format(Date(last)) to 0xFF8A94A6.toInt()
@@ -67,8 +85,8 @@ object ServiceStatus {
     fun sortedForCar(ctx: Context): List<Service> =
         Services.ALL.sortedBy { s ->
             when {
-                state(s) == State.LOGGED_IN -> 0
-                state(s) == State.UNKNOWN && lastLoginVisit(ctx, s.id) > 0 -> 1
+                state(ctx, s) == State.LOGGED_IN -> 0
+                state(ctx, s) == State.UNKNOWN && lastLoginVisit(ctx, s.id) > 0 -> 1
                 else -> 2
             }
         }

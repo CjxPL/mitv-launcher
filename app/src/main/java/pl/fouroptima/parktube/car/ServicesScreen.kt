@@ -38,7 +38,7 @@ class ServicesScreen(
             ServiceIcons.cached(carContext, service)?.let {
                 row.setImage(CarIcon.Builder(IconCompat.createWithBitmap(it)).build(), Row.IMAGE_TYPE_ICON)
             }
-            if (ServiceStatus.state(service) == ServiceStatus.State.LOGGED_IN) row.addText("Zalogowano")
+            if (ServiceStatus.state(carContext, service) == ServiceStatus.State.LOGGED_IN) row.addText("Zalogowano")
             items.addItem(
                 row
                     .setOnClickListener {

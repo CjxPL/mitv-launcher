@@ -2,6 +2,7 @@ package pl.fouroptima.parktube
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -27,11 +28,12 @@ class LoginActivity : Activity() {
     }
 
     private lateinit var web: WebView
+    private lateinit var service: Service
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val service = Services.byId(intent.getStringExtra(EXTRA_SERVICE))
+        service = Services.byId(intent.getStringExtra(EXTRA_SERVICE))
         ServiceStatus.markLoginVisit(this, service.id)
         title = "Logowanie: " + service.name
 
@@ -79,7 +81,7 @@ class LoginActivity : Activity() {
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(Button(context).apply {
                 text = "Gotowe"
-                setOnClickListener { finish() }
+                setOnClickListener { done() }
             })
         }
 
@@ -104,7 +106,20 @@ class LoginActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (web.canGoBack()) web.goBack() else done()
+    }
+
+    /** Tam, gdzie nie umiemy sprawdzić logowania sami, pytamy przy wyjściu. */
+    private fun done() {
+        if (ServiceStatus.hasMarker(service)) {
+            finish()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setMessage("Czy jesteś teraz zalogowany do " + service.name + "?")
+            .setPositiveButton("Tak") { _, _ -> ServiceStatus.setConfirmed(this, service.id, true); finish() }
+            .setNegativeButton("Nie") { _, _ -> ServiceStatus.setConfirmed(this, service.id, false); finish() }
+            .show()
     }
 
     override fun onPause() {

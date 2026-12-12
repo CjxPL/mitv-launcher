@@ -199,7 +199,7 @@ class MainActivity : Activity() {
             val (label, color) = ServiceStatus.label(this, service)
             state.text = label
             state.setTextColor(color)
-            button.text = if (ServiceStatus.state(service) == ServiceStatus.State.LOGGED_IN) "Otwórz" else "Zaloguj"
+            button.text = if (ServiceStatus.state(this, service) == ServiceStatus.State.LOGGED_IN) "Otwórz" else "Zaloguj"
         }
     }
 
