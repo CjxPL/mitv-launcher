@@ -2,53 +2,68 @@ package pl.fouroptima.parktube.car
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
- * Panel podróży na ekranie auta w czasie jazdy: G-metr, wynik płynności i dane trasy.
- * Statyczny i czytelny w sekundę: duże liczby, jedyny ruchomy element to kropka G-metru.
+ * Panel podróży na ekranie auta w czasie jazdy: G-metr, pierścień wyniku i horyzont wysokości,
+ * na dole pasek trasy. Trzy tryby (Eco, Normal, Sport) zmieniają progi, kolory i to, co jest
+ * na środku. Cienkie świetlne linie na czarnym tle; jedyny ruchomy element to kropka G-metru.
  */
 class TripPanelView(context: Context, private val tracker: TripTracker) : View(context) {
 
     private companion object {
-        const val BG = 0xFF0B0E13.toInt()
-        const val TEXT = 0xFFF2F4F7.toInt()
-        const val MUTED = 0xFF8A94A6.toInt()
-        const val LINE = 0xFF232A35.toInt()
-        const val GOOD = 0xFF3DDC97.toInt()
-        const val MID = 0xFFFFB547.toInt()
-        const val BAD = 0xFFFF5D5D.toInt()
-        const val SCALE_G = 0.5f   // zewnętrzny okrąg
-        const val TRAIL = 24       // ok. 2,4 s śladu przy 10 klatkach/s
+        const val BG = 0xFF05070A.toInt()
+        const val TEXT = 0xFFEAF6FF.toInt()
+        const val MUTED = 0xFF8494A6.toInt()
+        const val LINE = 0xFF3D4A5C.toInt()
+        const val TICK = 0xFF56667A.toInt()
+        const val DIM = 0xFF1B232D.toInt()
+        const val CYAN = 0xFF62D6FF.toInt()
+        const val AMBER = 0xFFFFC168.toInt()
+        const val RED = 0xFFFF5D5D.toInt()
+        const val TRAIL = 24
         const val FRAME_MS = 100L
-        const val SKY = 0xFF15233A.toInt()
-        const val SEA = 0xFF0E3A40.toInt()
-        const val SEA_LINE = 0xFF7FD6E8.toInt()
         const val ALT_RANGE_M = 300.0
+        const val LEFT = 0
+        const val CENTER = 1
+        const val RIGHT = 2
     }
 
-    /** Dolny podpis, np. „Wideo wróci na postoju”. */
+    private class Palette(val from: Int, val to: Int, val main: Int)
+
+    /** Dolny podpis, np. „Wideo wróci na postoju”. Części rozdzielone „ · ” idą w osobnych liniach. */
     var caption: String = ""
         set(value) { field = value; invalidate() }
 
+    private val thin = Typeface.create("sans-serif-thin", Typeface.NORMAL)
     private val light = Typeface.create("sans-serif-light", Typeface.NORMAL)
-    private val regular = Typeface.create("sans-serif", Typeface.NORMAL)
-    private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    private val mono = Typeface.MONOSPACE
+    private val pl = Locale("pl", "PL")
 
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
+    private val shape = Path()
+    private val box = RectF()
     private val trailX = FloatArray(TRAIL)
     private val trailY = FloatArray(TRAIL)
     private var trailCount = 0
@@ -77,6 +92,12 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
         if (visibility == VISIBLE && isAttachedToWindow) post(frame)
     }
 
+    private fun palette(mode: String) = when (mode) {
+        "eco" -> Palette(0xFF5CF2C0.toInt(), 0xFFB6F36A.toInt(), 0xFFB6F36A.toInt())
+        "sport" -> Palette(0xFFFF4D4D.toInt(), 0xFFFFA24D.toInt(), 0xFFFF7A4D.toInt())
+        else -> Palette(0xFF62D6FF.toInt(), 0xFF5CF2C0.toInt(), 0xFF5CF2C0.toInt())
+    }
+
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(BG)
         val l = paddingLeft.toFloat()
@@ -85,289 +106,509 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
         val h = (height - paddingTop - paddingBottom).toFloat()
         if (w <= 0 || h <= 0) return
         val s = tracker.snapshot()
+        val pal = palette(s.mode)
 
-        val captionH = h * 0.11f
-        val bodyH = h - captionH
-        val gap = min(w, bodyH) * 0.06f
-
-        // ---- G-metr po lewej ----
-        val d = min(bodyH * 0.78f, w * 0.38f)
-        val r = d / 2f
-        val cx = l + gap + r
+        val fh = h * 0.13f
+        val bodyH = h - fh
+        val cx = l + w / 2f
         val cy = t + bodyH / 2f
-        drawGMeter(canvas, s, cx, cy, r)
 
-        // ---- Prawa kolumna ----
-        val x0 = cx + r + gap * 1.6f
-        val rest = l + w - gap - x0
-        if (rest >= bodyH * 1.9f) {
-            // Szeroki ekran: horyzont jako trzeci przyrząd po prawej.
-            val hr = min(bodyH * 0.31f, (rest - bodyH * 1.0f) / 2f)
-            val hcx = l + w - gap - hr
-            drawStats(canvas, s, x0, t + bodyH * 0.10f, hcx - hr - gap - x0, bodyH * 0.80f, horizon = false)
-            drawHorizon(canvas, s, hcx, cy - hr * 0.22f, hr)
+        if (w / bodyH >= 2.5f) {
+            // Szeroki ekran: przyrząd, liczby obok, pierścień na środku.
+            val u = min(bodyH / 628f, w / 1840f)
+            val gr = 210f * u
+            val side = (w - 1812f * u) / 2f
+            drawRing(canvas, s, pal, cx, cy, 295f * u)
+            val gcx = l + side + gr
+            drawGMeter(canvas, s, pal, gcx, cy, gr)
+            drawGReadout(canvas, s, pal, gcx + gr + 16f * u, cy, LEFT, u)
+            val hcx = l + w - side - gr
+            drawHorizon(canvas, s, pal, hcx, cy, gr)
+            drawAltReadout(canvas, s, hcx - gr - 16f * u, cy, RIGHT, u)
         } else {
-            drawStats(canvas, s, x0, t + bodyH * 0.10f, rest, bodyH * 0.80f, horizon = true)
+            // Ekran 16:9: liczby pod przyrządami, żeby wykorzystać wysokość.
+            val ringD = min(bodyH * 0.94f, w * 0.44f)
+            val pad = w * 0.02f
+            val sideW = (w - ringD) / 2f - pad
+            val gd = min(sideW, bodyH * 0.64f)
+            val u = gd / 420f
+            val top = t + (bodyH - (gd + 130f * u)) / 2f
+            val gcy = top + gd / 2f
+            drawRing(canvas, s, pal, cx, cy, ringD / 2f)
+            val gcx = l + pad + sideW / 2f
+            drawGMeter(canvas, s, pal, gcx, gcy, gd / 2f)
+            drawGReadout(canvas, s, pal, gcx, top + gd, CENTER, u)
+            val hcx = l + w - pad - sideW / 2f
+            drawHorizon(canvas, s, pal, hcx, gcy, gd / 2f)
+            drawAltReadout(canvas, s, hcx, top + gd, CENTER, u)
         }
-
-        // ---- Podpis ----
-        if (caption.isNotEmpty()) {
-            text.typeface = regular
-            text.color = MUTED
-            text.textAlign = Paint.Align.CENTER
-            text.textSize = captionH * 0.38f
-            canvas.drawText(caption, l + w / 2f, t + h - captionH * 0.4f, text)
-        }
+        drawFooter(canvas, s, pal, l + w * 0.02f, t + bodyH, w * 0.96f, fh)
     }
 
-    private fun drawGMeter(canvas: Canvas, s: TripSnapshot, cx: Float, cy: Float, r: Float) {
-        // Strefy: płynnie (do 0,15 g), wyraźnie (do 0,30 g), ostro (do 0,5 g)
-        fill.color = 0xFF10151C.toInt()
-        canvas.drawCircle(cx, cy, r, fill)
-        ring.strokeWidth = r * 0.012f
-        ring.color = LINE
-        canvas.drawCircle(cx, cy, r, ring)
-        canvas.drawCircle(cx, cy, r * 0.30f / SCALE_G, ring)
-        ring.color = 0x553DDC97
-        canvas.drawCircle(cx, cy, r * 0.15f / SCALE_G, ring)
-        ring.color = LINE
-        canvas.drawLine(cx - r, cy, cx + r, cy, ring)
-        canvas.drawLine(cx, cy - r, cx, cy + r, ring)
+    // ---------- Pierścień na środku ----------
 
-        text.typeface = regular
-        text.color = MUTED
-        text.textAlign = Paint.Align.CENTER
-        text.textSize = r * 0.085f
-        canvas.drawText("HAMOWANIE", cx, cy - r - r * 0.06f, text)
+    private fun drawRing(canvas: Canvas, s: TripSnapshot, pal: Palette, cx: Float, cy: Float, r: Float) {
+        val sport = s.mode == "sport"
+        val score = s.smoothness
+        val lit = if (sport) (s.gMagnitude * 100f).roundToInt().coerceIn(0, 100) else (score ?: 0)
 
-        val zone = zoneColor(s.gMagnitude)
-        if (s.sensorsAvailable) {
-            // Pod okręgiem: bieżąca wartość (biała) i maksimum albo stan kalibracji (szare).
-            val size = r * 0.10f
-            val baseY = cy + r + r * 0.17f
-            val value = gText(s.gMagnitude)
-            val note = if (s.calibrated) "  ·  maks. " + gText(s.peakG) else "  ·  ustalam kierunek jazdy…"
-            text.textAlign = Paint.Align.LEFT
-            text.textSize = size
-            text.typeface = medium
-            val vw = text.measureText(value)
-            text.typeface = regular
-            val nw = text.measureText(note)
-            val x = cx - (vw + nw) / 2f
-            text.typeface = medium
-            text.color = TEXT
-            canvas.drawText(value, x, baseY, text)
-            text.typeface = regular
-            text.color = MUTED
-            canvas.drawText(note, x + vw, baseY, text)
-            text.textAlign = Paint.Align.CENTER
+        val rr = r * 0.888f
+        box.set(cx - rr, cy - rr, cx + rr, cy + rr)
+        stroke.strokeWidth = r * 0.08f
+        stroke.pathEffect = null
+        for (i in 0 until 100) {
+            stroke.color = if (i < lit) mix(pal.from, pal.to, i / 99f) else DIM
+            canvas.drawArc(box, -90f + i * 3.6f, 2.2f, false, stroke)
         }
+        stroke.color = TEXT
+        stroke.strokeWidth = max(2f, r * 0.008f)
+        canvas.drawLine(cx, cy - r * 0.985f, cx, cy - r * 0.945f, stroke)
+        stroke.color = LINE
+        stroke.strokeWidth = max(1.5f, r * 0.004f)
+        stroke.pathEffect = DashPathEffect(floatArrayOf(r * 0.004f, r * 0.036f), 0f)
+        canvas.drawCircle(cx, cy, r * 0.784f, stroke)
+        stroke.pathEffect = null
+
+        label(canvas, if (sport) "Przeciążenie" else "Płynność jazdy", cx, cy - r * 0.40f, r * 0.058f, MUTED, CENTER)
+
+        val value = if (sport) num(s.gMagnitude, 2) else (score?.toString() ?: "—")
+        text.typeface = thin
+        text.letterSpacing = -0.03f
+        text.textAlign = Paint.Align.CENTER
+        text.color = if (!sport && score == null) MUTED else pal.main
+        text.textSize = r * 0.88f
+        val limit = r * 1.2f
+        val wide = text.measureText(value)
+        if (wide > limit) text.textSize *= limit / wide
+        canvas.drawText(value, cx, cy + text.textSize * 0.36f, text)
+        text.letterSpacing = 0f
+
+        val sub = when {
+            sport -> "g · skala do 1,0"
+            score == null -> "Wynik po 30 s jazdy"
+            s.harshEvents == 0 -> "Bez ostrych manewrów"
+            else -> "Ostre manewry: ${s.harshEvents}"
+        }
+        label(canvas, sub, cx, cy + r * 0.47f, r * 0.058f, TEXT, CENTER)
+    }
+
+    // ---------- G-metr ----------
+
+    private fun drawGMeter(canvas: Canvas, s: TripSnapshot, pal: Palette, cx: Float, cy: Float, r: Float) {
+        val scale = if (s.mode == "sport") 1.0f else 0.5f
+        val ri = r * 0.852f
+        ticks(canvas, cx, cy, r)
+
+        val hair = max(1.5f, r * 0.006f)
+        stroke.pathEffect = null
+        stroke.strokeWidth = hair
+        stroke.color = LINE
+        canvas.drawCircle(cx, cy, ri, stroke)
+        val z1 = s.calmG / scale * ri
+        val z2 = s.harshG / scale * ri
+        stroke.pathEffect = DashPathEffect(floatArrayOf(r * 0.01f, r * 0.03f), 0f)
+        canvas.drawCircle(cx, cy, z2, stroke)
+        stroke.pathEffect = null
+        fill.shader = null
+        fill.color = pal.main
+        fill.alpha = 14
+        canvas.drawCircle(cx, cy, z1, fill)
+        stroke.color = pal.main
+        stroke.alpha = 150
+        canvas.drawCircle(cx, cy, z1, stroke)
+        stroke.color = LINE
+        stroke.alpha = 255
+        val gap = z1 + r * 0.05f
+        canvas.drawLine(cx - ri, cy, cx - gap, cy, stroke)
+        canvas.drawLine(cx + gap, cy, cx + ri, cy, stroke)
+        canvas.drawLine(cx, cy - ri, cx, cy - gap, stroke)
+        canvas.drawLine(cx, cy + gap, cx, cy + ri, stroke)
+        stroke.color = MUTED
+        canvas.drawLine(cx - r * 0.035f, cy, cx + r * 0.035f, cy, stroke)
+        canvas.drawLine(cx, cy - r * 0.035f, cx, cy + r * 0.035f, stroke)
+
+        val tiny = r * 0.062f
+        label(canvas, num(s.calmG, 2).substring(1), cx + z1 + r * 0.03f, cy + tiny * 1.3f, tiny, MUTED, LEFT, 0f)
+        label(canvas, num(s.harshG, 2).substring(1), cx + z2 + r * 0.03f, cy + tiny * 1.3f, tiny, MUTED, LEFT, 0f)
+
         if (!s.sensorsAvailable) {
-            text.textSize = r * 0.10f
-            canvas.drawText("Brak czujników ruchu", cx, cy + r * 0.04f, text)
+            label(canvas, "Brak czujników ruchu", cx, cy - r * 0.3f, r * 0.07f, MUTED, CENTER)
             trailCount = 0
             return
         }
+        val zone = zoneColor(s, pal)
         if (s.calibrated) {
             // Kropka: odczuwane przeciążenie. Hamowanie w górę, skręt w lewo w prawo.
-            val k = r / SCALE_G
-            val px = cx + (s.gX * k).coerceIn(-r, r)
-            val py = cy + (s.gY * k).coerceIn(-r, r)
+            val k = ri / scale
+            var dx = s.gX * k
+            var dy = s.gY * k
+            val len = hypot(dx, dy)
+            if (len > ri) {
+                dx *= ri / len
+                dy *= ri / len
+            }
+            val px = cx + dx
+            val py = cy + dy
             trailX[trailHead] = px
             trailY[trailHead] = py
             trailHead = (trailHead + 1) % TRAIL
             if (trailCount < TRAIL) trailCount++
-            for (i in 0 until trailCount) {
+            fill.shader = null
+            for (i in 1 until trailCount) {
                 val idx = (trailHead - 1 - i + TRAIL) % TRAIL
                 fill.color = zone
-                fill.alpha = (90 * (1f - i / TRAIL.toFloat())).toInt()
-                canvas.drawCircle(trailX[idx], trailY[idx], r * 0.03f, fill)
+                fill.alpha = (110 * (1f - i / TRAIL.toFloat())).toInt()
+                canvas.drawCircle(trailX[idx], trailY[idx], r * 0.016f, fill)
             }
+            val glow = r * 0.12f
             fill.color = zone
             fill.alpha = 255
-            canvas.drawCircle(px, py, r * 0.065f, fill)
+            fill.shader = RadialGradient(
+                px, py, glow,
+                intArrayOf(zone, zone and 0x00FFFFFF), floatArrayOf(0.25f, 1f), Shader.TileMode.CLAMP,
+            )
+            canvas.drawCircle(px, py, glow, fill)
+            fill.shader = null
+            fill.color = 0xFFFFFFFF.toInt()
+            canvas.drawCircle(px, py, r * 0.03f, fill)
         } else {
             // Przed ustaleniem przodu auta: sama siła jako pierścień.
             trailCount = 0
-            ring.color = zone
-            ring.strokeWidth = r * 0.03f
-            val rr = (s.gMagnitude / SCALE_G * r).coerceIn(r * 0.02f, r)
-            canvas.drawCircle(cx, cy, rr, ring)
+            stroke.color = zone
+            stroke.strokeWidth = r * 0.02f
+            canvas.drawCircle(cx, cy, (s.gMagnitude / scale * ri).coerceIn(r * 0.02f, ri), stroke)
         }
     }
 
-    private fun drawStats(canvas: Canvas, s: TripSnapshot, x: Float, y: Float, w: Float, h: Float, horizon: Boolean) {
-        text.textAlign = Paint.Align.LEFT
-
-        // Wynik płynności
-        val label = h * 0.07f
-        text.typeface = regular
-        text.color = MUTED
-        text.textSize = label
-        canvas.drawText("PŁYNNOŚĆ JAZDY", x, y + label, text)
-
-        val score = s.smoothness
-        val scoreSize = h * (if (horizon) 0.27f else 0.34f)
-        text.typeface = light
-        text.textSize = scoreSize
-        text.color = when {
-            score == null -> MUTED
-            score >= 85 -> GOOD
-            score >= 60 -> MID
-            else -> BAD
-        }
-        val scoreText = score?.toString() ?: "—"
-        val scoreBase = y + label * 1.4f + scoreSize * 0.82f
-        canvas.drawText(scoreText, x, scoreBase, text)
-        val scoreW = text.measureText(scoreText)
-
-        text.typeface = regular
-        text.color = MUTED
-        text.textSize = label
-        val sub = when {
-            score == null -> "wynik po 30 s jazdy"
-            s.harshEvents == 0 -> "bez ostrych manewrów"
-            else -> "ostre manewry: ${s.harshEvents}"
-        }
-        canvas.drawText("/100", x + scoreW + label * 0.4f, scoreBase, text)
-        canvas.drawText(sub, x, scoreBase + label * 1.5f, text)
-
-        // Pod wynikiem: trzy liczby po lewej, horyzont wysokości po prawej.
-        val gridTop = scoreBase + label * 2.6f
-        val areaH = y + h - gridTop
-        val cellH = areaH / 3f
-        val km = s.distanceM / 1000.0
-        val avg = if (s.movingMs > 0) s.distanceM / (s.movingMs / 1000.0) * 3.6 else null
-        cell(canvas, x, gridTop, cellH, "CZAS", duration(s.tripMs))
-        cell(canvas, x, gridTop + cellH, cellH, "DYSTANS", num(km, if (km < 100) 1 else 0) + " km")
-        cell(canvas, x, gridTop + cellH * 2, cellH, "ŚREDNIA W RUCHU", avg?.let { "${it.roundToInt()} km/h" } ?: "—")
-
-        if (horizon) {
-            // Ekran 16:9: horyzont obok trzech liczb.
-            val hr = min(areaH * 0.36f, w * 0.22f)
-            drawHorizon(canvas, s, x + w - hr, gridTop + hr * 1.05f, hr)
+    private fun drawGReadout(canvas: Canvas, s: TripSnapshot, pal: Palette, x: Float, y: Float, align: Int, u: Float) {
+        if (s.mode == "sport") {
+            readout(
+                canvas, x, y, align, u, "Maks. hamowanie",
+                s.maxBrakeG?.let { num(it, 2) } ?: "—", "g", pal.main,
+                "Zakręt " + (s.maxLateralG?.let { num(it, 2) + " g" } ?: "—"), MUTED,
+                if (s.calibrated) "Start " + num(s.maxAccelG ?: 0f, 2) + " g" else "Ustalam kierunek…", MUTED,
+            )
+        } else {
+            readout(
+                canvas, x, y, align, u, "Przeciążenie",
+                num(s.gMagnitude, 2), "g", zoneColor(s, pal),
+                if (s.calibrated) "Hamowanie ↑" else "Ustalam kierunek…", MUTED,
+                "Maks. " + num(s.peakG, 2) + " g", MUTED,
+            )
         }
     }
+
+    // ---------- Horyzont wysokości ----------
 
     /**
      * Horyzont jak w samolocie, tylko pokazuje wysokość: linia to poziom morza.
-     * Im wyżej jedziesz, tym niżej pod symbolem auta jest „morze”. Strzałka pochyla się
+     * Im wyżej jedziesz, tym niżej pod symbolem auta jest „morze”. Symbol pochyla się
      * razem z drogą (nachylenie z GPS, wyolbrzymione 3×, żeby było widać).
      */
-    private fun drawHorizon(canvas: Canvas, s: TripSnapshot, cx: Float, cy: Float, r: Float) {
+    private fun drawHorizon(canvas: Canvas, s: TripSnapshot, pal: Palette, cx: Float, cy: Float, r: Float) {
+        val ri = r * 0.852f
         val alt = s.altitudeM
-        canvas.save()
-        clip.reset()
-        clip.addCircle(cx, cy, r, Path.Direction.CW)
-        canvas.clipPath(clip)
+        ticks(canvas, cx, cy, r)
 
-        // Linia morza: na środku przy 0 m, ±300 m = brzeg okręgu.
-        val seaY = if (alt == null) cy + r * 2f else cy + (alt / ALT_RANGE_M * r).toFloat()
-        fill.color = SKY
-        canvas.drawRect(cx - r, cy - r, cx + r, cy + r, fill)
-        if (alt != null && seaY < cy + r) {
-            fill.color = SEA
-            canvas.drawRect(cx - r, seaY.coerceAtLeast(cy - r), cx + r, cy + r, fill)
-            ring.color = SEA_LINE
-            ring.strokeWidth = r * 0.025f
-            canvas.drawLine(cx - r, seaY, cx + r, seaY, ring)
+        // Znacznik kierunku jazdy na obwodzie (góra = północ).
+        val bearing = s.bearingDeg
+        if (bearing != null) {
+            canvas.save()
+            canvas.rotate(bearing, cx, cy)
+            shape.reset()
+            shape.moveTo(cx, cy - r * 0.90f)
+            shape.lineTo(cx - r * 0.035f, cy - r * 0.985f)
+            shape.lineTo(cx + r * 0.035f, cy - r * 0.985f)
+            shape.close()
+            fill.shader = null
+            fill.color = TEXT
+            canvas.drawPath(shape, fill)
+            canvas.restore()
         }
 
-        // Podziałka co 100 m (jak drabinka w samolocie).
+        canvas.save()
+        clip.reset()
+        clip.addCircle(cx, cy, ri, Path.Direction.CW)
+        canvas.clipPath(clip)
+
+        fill.color = BG
+        fill.alpha = 255
+        fill.shader = LinearGradient(
+            0f, cy - ri, 0f, cy + ri, 0xFF070B14.toInt(), 0xFF0E1B30.toInt(), Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(cx - ri, cy - ri, cx + ri, cy + ri, fill)
+        fill.shader = null
+
+        val hair = max(1.5f, r * 0.006f)
         if (alt != null) {
-            text.typeface = regular
-            text.textSize = r * 0.15f
-            text.textAlign = Paint.Align.LEFT
-            ring.strokeWidth = r * 0.012f
-            ring.color = 0x66F2F4F7
-            text.color = 0x99F2F4F7.toInt()
-            val first = (floor((alt - ALT_RANGE_M) / 100.0) * 100).toInt()
-            var v = first
+            val seaY = cy + (alt / ALT_RANGE_M * ri).toFloat()
+            if (seaY < cy + ri) {
+                val top = max(seaY, cy - ri)
+                fill.shader = LinearGradient(
+                    0f, top, 0f, cy + ri, 0xFF0F4C57.toInt(), 0xFF06181D.toInt(), Shader.TileMode.CLAMP,
+                )
+                canvas.drawRect(cx - ri, top, cx + ri, cy + ri, fill)
+                fill.shader = null
+                // Fala: łagodna sinusoida zamiast prostej kreski.
+                shape.reset()
+                var x = cx - ri
+                shape.moveTo(x, seaY)
+                while (x <= cx + ri) {
+                    shape.lineTo(x, seaY + sin((x - cx) / ri * 9.0).toFloat() * r * 0.012f)
+                    x += r * 0.04f
+                }
+                stroke.pathEffect = null
+                stroke.color = CYAN
+                stroke.alpha = 50
+                stroke.strokeWidth = r * 0.045f
+                canvas.drawPath(shape, stroke)
+                stroke.alpha = 255
+                stroke.strokeWidth = max(2f, r * 0.011f)
+                canvas.drawPath(shape, stroke)
+                if (seaY - r * 0.05f > cy - ri * 0.7f) {
+                    label(canvas, "0 m · morze", cx - ri * 0.62f, seaY - r * 0.04f, r * 0.056f, CYAN, LEFT)
+                }
+            }
+            // Podziałka co 100 m (jak drabinka w samolocie).
+            var v = (floor((alt - ALT_RANGE_M) / 100.0) * 100).toInt()
             while (v <= alt + ALT_RANGE_M) {
-                val ty = cy + ((alt - v) / ALT_RANGE_M * r).toFloat()
+                val ty = cy + ((alt - v) / ALT_RANGE_M * ri).toFloat()
                 // Bez kresek przy samym symbolu auta i przy krawędzi okręgu, żeby się nie nakładały.
-                if (v != 0 && abs(ty - cy) > r * 0.14f && abs(ty - cy) < r * 0.82f) {
-                    val half = r * 0.18f
-                    canvas.drawLine(cx - half, ty, cx + half, ty, ring)
-                    canvas.drawText(v.toString(), cx + half + r * 0.05f, ty + r * 0.045f, text)
+                if (v != 0 && abs(ty - cy) > r * 0.13f && abs(ty - cy) < ri * 0.84f) {
+                    stroke.color = TEXT
+                    stroke.alpha = 115
+                    stroke.strokeWidth = hair
+                    canvas.drawLine(cx - r * 0.12f, ty, cx + r * 0.12f, ty, stroke)
+                    label(canvas, v.toString(), cx + r * 0.16f, ty + r * 0.024f, r * 0.066f, 0xFFB9C6D4.toInt(), LEFT, 0f)
                 }
                 v += 100
             }
+            stroke.alpha = 255
         }
 
-        // Symbol auta: strzałka w prawo, pochylona jak droga.
+        // Symbol auta: skrzydła pochylone jak droga.
         val grade = s.gradientPct ?: 0f
         val angle = Math.toDegrees(atan(grade / 100.0 * 3.0)).toFloat()
+        val symbol = if (s.mode == "sport") pal.main else AMBER
         canvas.save()
         canvas.rotate(-angle, cx, cy)
-        ring.color = MID
-        ring.strokeWidth = r * 0.06f
-        ring.strokeCap = Paint.Cap.ROUND
-        canvas.drawLine(cx - r * 0.45f, cy, cx - r * 0.12f, cy, ring)
-        canvas.drawLine(cx + r * 0.12f, cy, cx + r * 0.45f, cy, ring)
-        ring.strokeCap = Paint.Cap.BUTT
-        fill.color = MID
+        stroke.color = symbol
+        stroke.alpha = 255
+        stroke.strokeWidth = r * 0.024f
+        stroke.strokeCap = Paint.Cap.ROUND
+        stroke.strokeJoin = Paint.Join.ROUND
+        shape.reset()
+        shape.moveTo(cx - r * 0.42f, cy)
+        shape.lineTo(cx - r * 0.14f, cy)
+        shape.lineTo(cx - r * 0.065f, cy + r * 0.055f)
+        shape.moveTo(cx + r * 0.42f, cy)
+        shape.lineTo(cx + r * 0.14f, cy)
+        shape.lineTo(cx + r * 0.065f, cy + r * 0.055f)
+        canvas.drawPath(shape, stroke)
+        stroke.strokeCap = Paint.Cap.BUTT
+        canvas.restore()
+        shape.reset()
+        val d = r * 0.042f
+        shape.moveTo(cx, cy - d)
+        shape.lineTo(cx + d, cy)
+        shape.lineTo(cx, cy + d)
+        shape.lineTo(cx - d, cy)
+        shape.close()
+        fill.color = symbol
         fill.alpha = 255
-        canvas.drawCircle(cx, cy, r * 0.06f, fill)
-        canvas.restore()
+        canvas.drawPath(shape, fill)
         canvas.restore()
 
-        ring.color = LINE
-        ring.strokeWidth = r * 0.02f
-        canvas.drawCircle(cx, cy, r, ring)
+        stroke.color = LINE
+        stroke.strokeWidth = hair
+        canvas.drawCircle(cx, cy, ri, stroke)
+    }
 
-        // Podpis pod okręgiem.
-        text.textAlign = Paint.Align.CENTER
-        text.typeface = medium
-        text.color = TEXT
-        val dp = resources.displayMetrics.density
-        text.textSize = maxOf(r * 0.17f, 18f * dp)
-        val altText = when {
-            alt == null -> "wysokość —"
-            alt < 0 -> (if (s.altitudeIsMsl) "" else "≈") + "${(-alt).roundToInt()} m p.p.m."
-            else -> (if (s.altitudeIsMsl) "" else "≈") + "${alt.roundToInt()} m n.p.m."
+    private fun drawAltReadout(canvas: Canvas, s: TripSnapshot, x: Float, y: Float, align: Int, u: Float) {
+        val alt = s.altitudeM
+        val approx = if (alt != null && !s.altitudeIsMsl) "≈" else ""
+        val grade = s.gradientPct
+        val slope = when {
+            grade == null -> "Nachylenie —"
+            grade >= 1.5f -> "Pod górę ${abs(grade).roundToInt()}%"
+            grade <= -1.5f -> "Z górki ${abs(grade).roundToInt()}%"
+            else -> "Płasko"
         }
-        val line1 = cy + r + text.textSize * 1.5f
-        canvas.drawText(altText, cx, line1, text)
-        val parts = mutableListOf<String>()
-        s.gradientPct?.let { g ->
-            val pct = abs(g).roundToInt()
-            parts += when {
-                g >= 1.5f -> "pod górę $pct%"
-                g <= -1.5f -> "z górki $pct%"
-                else -> "płasko"
+        readout(
+            canvas, x, y, align, u, "Wysokość",
+            if (alt != null) approx + abs(alt).roundToInt() else "—", "m", TEXT,
+            if (alt != null && alt < 0) "p.p.m." else "n.p.m.", MUTED,
+            slope, CYAN,
+        )
+    }
+
+    // ---------- Pasek trasy ----------
+
+    private fun drawFooter(canvas: Canvas, s: TripSnapshot, pal: Palette, x: Float, y: Float, w: Float, h: Float) {
+        stroke.pathEffect = null
+        stroke.color = DIM
+        stroke.alpha = 255
+        stroke.strokeWidth = max(1.5f, h * 0.012f)
+        canvas.drawLine(x, y, x + w, y, stroke)
+        val cw = w / 6f
+        val small = h * 0.15f
+        val inset = cw * 0.10f
+
+        // Tryb: aktywny podkreślony kolorem.
+        var mx = x
+        for (m in listOf("eco", "normal", "sport")) {
+            val active = m == s.mode
+            val width = label(canvas, m, mx, y + h * 0.58f, small, if (active) pal.main else MUTED, LEFT)
+            if (active) {
+                stroke.color = pal.main
+                stroke.strokeWidth = max(2f, h * 0.022f)
+                canvas.drawLine(mx, y + h * 0.70f, mx + width, y + h * 0.70f, stroke)
+            }
+            mx += width + small * 1.2f
+        }
+
+        val km = (s.distanceM / 1000.0).toFloat()
+        val avg = if (s.movingMs > 0) s.distanceM / (s.movingMs / 1000.0) * 3.6 else null
+        cell(canvas, x + cw + inset, y, h, "Czas", duration(s.tripMs), "")
+        cell(canvas, x + cw * 2 + inset, y, h, "Dystans", num(km, if (km < 100f) 1 else 0), "km")
+        cell(canvas, x + cw * 3 + inset, y, h, "Średnia", if (avg != null) avg.roundToInt().toString() else "—", "km/h")
+        when (s.mode) {
+            "eco" -> cell(canvas, x + cw * 4 + inset, y, h, "Płynnie", s.calmPct?.toString() ?: "—", "% czasu")
+            "sport" -> cell(canvas, x + cw * 4 + inset, y, h, "Płynność", s.smoothness?.toString() ?: "—", "/100")
+            else -> {
+                val b = s.bearingDeg
+                val degrees = if (b != null) String.format(pl, "%03d°", ((b.roundToInt() % 360) + 360) % 360) else ""
+                cell(canvas, x + cw * 4 + inset, y, h, "Kierunek", if (b != null) compass(b) else "—", degrees)
             }
         }
-        s.bearingDeg?.let { parts += compass(it) }
-        if (parts.isNotEmpty()) {
-            text.typeface = regular
-            text.color = MUTED
-            text.textSize = maxOf(r * 0.14f, 15f * dp)
-            canvas.drawText(parts.joinToString("  ·  "), cx, line1 + text.textSize * 1.35f, text)
+        stroke.color = DIM
+        stroke.strokeWidth = max(1.5f, h * 0.012f)
+        for (i in 1..5) canvas.drawLine(x + cw * i, y + h * 0.22f, x + cw * i, y + h * 0.82f, stroke)
+
+        // Podpis po prawej, każda część w swojej linii.
+        val lines = caption.split(" · ").filter { it.isNotBlank() }.take(3)
+        val lineH = small * 1.45f
+        var ly = y + h * 0.54f - (lines.size - 1) * lineH / 2f + small * 0.35f
+        for ((i, line) in lines.withIndex()) {
+            label(canvas, line, x + w, ly, small * 0.92f, if (i == 0) TEXT else MUTED, RIGHT, 0.08f, cw * 0.92f)
+            ly += lineH
         }
     }
 
-    private fun cell(canvas: Canvas, x: Float, y: Float, h: Float, label: String, value: String) {
-        text.textAlign = Paint.Align.LEFT
-        text.typeface = regular
-        text.color = MUTED
-        text.textSize = h * 0.20f
-        canvas.drawText(label, x, y + h * 0.28f, text)
+    private fun cell(canvas: Canvas, x: Float, y: Float, h: Float, name: String, value: String, unit: String) {
+        label(canvas, name, x, y + h * 0.36f, h * 0.15f, MUTED, LEFT)
         text.typeface = light
+        text.letterSpacing = 0f
+        text.textAlign = Paint.Align.LEFT
         text.color = TEXT
-        text.textSize = h * 0.42f
-        canvas.drawText(value, x, y + h * 0.75f, text)
+        text.textSize = h * 0.40f
+        canvas.drawText(value, x, y + h * 0.82f, text)
+        if (unit.isNotEmpty()) {
+            val vw = text.measureText(value)
+            text.color = MUTED
+            text.textSize = h * 0.21f
+            canvas.drawText(unit, x + vw + h * 0.07f, y + h * 0.82f, text)
+        }
     }
 
-    private fun zoneColor(g: Float) = when {
-        g > 0.30f -> BAD
-        g > 0.15f -> MID
-        else -> GOOD
+    // ---------- Wspólne ----------
+
+    /** 72 kreski na obwodzie przyrządu, górna jaśniejsza. */
+    private fun ticks(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+        stroke.pathEffect = null
+        stroke.color = TICK
+        stroke.alpha = 255
+        stroke.strokeWidth = max(1.5f, r * 0.006f)
+        for (i in 0 until 72) {
+            val a = Math.toRadians(i * 5.0)
+            val c = cos(a).toFloat()
+            val sn = sin(a).toFloat()
+            canvas.drawLine(cx + c * r * 0.908f, cy + sn * r * 0.908f, cx + c * r * 0.952f, cy + sn * r * 0.952f, stroke)
+        }
+        stroke.color = TEXT
+        stroke.strokeWidth = max(2f, r * 0.009f)
+        canvas.drawLine(cx, cy - r * 0.985f, cx, cy - r * 0.90f, stroke)
     }
 
-    private fun gText(g: Float) = String.format(Locale("pl", "PL"), "%.2f g", g)
+    /** Blok: opis, duża wartość z jednostką i dwie linie pod spodem. */
+    private fun readout(
+        canvas: Canvas, x: Float, y: Float, align: Int, u: Float,
+        name: String, value: String, unit: String, valueColor: Int,
+        line1: String, line1Color: Int, line2: String, line2Color: Int,
+    ) {
+        val below = align == CENTER
+        val small = 15f * u
+        val big = (if (below) 46f else 54f) * u
+        val nameY = if (below) y + 30f * u else y - 44f * u
+        val valueY = if (below) y + 82f * u else y + 12f * u
+        val l1Y = if (below) y + 108f * u else y + 46f * u
+        val l2Y = if (below) y + 130f * u else y + 70f * u
+        label(canvas, name, x, nameY, small, MUTED, align)
 
-    private fun num(v: Double, decimals: Int) = String.format(Locale("pl", "PL"), "%.${decimals}f", v)
+        text.typeface = light
+        text.letterSpacing = 0f
+        text.textAlign = Paint.Align.LEFT
+        text.textSize = big
+        val vw = text.measureText(value)
+        val unitSize = 24f * u
+        text.textSize = unitSize
+        val uw = text.measureText(unit)
+        val gap = 6f * u
+        val start = when (align) {
+            LEFT -> x
+            RIGHT -> x - vw - gap - uw
+            else -> x - (vw + gap + uw) / 2f
+        }
+        text.textSize = big
+        text.color = valueColor
+        canvas.drawText(value, start, valueY, text)
+        text.textSize = unitSize
+        text.color = MUTED
+        canvas.drawText(unit, start + vw + gap, valueY, text)
+
+        label(canvas, line1, x, l1Y, small, line1Color, align)
+        label(canvas, line2, x, l2Y, small, line2Color, align)
+    }
+
+    /** Mały opis wersalikami, czcionką o stałej szerokości. Zwraca szerokość tekstu. */
+    private fun label(
+        canvas: Canvas, value: String, x: Float, y: Float, size: Float, color: Int, align: Int,
+        spacing: Float = 0.14f, maxWidth: Float = 0f,
+    ): Float {
+        val shown = value.uppercase(pl)
+        text.typeface = mono
+        text.letterSpacing = spacing
+        text.color = color
+        text.textSize = max(size, 9f * resources.displayMetrics.density)
+        var width = text.measureText(shown)
+        if (maxWidth > 0f && width > maxWidth) {
+            text.textSize = text.textSize * maxWidth / width
+            width = maxWidth
+        }
+        text.textAlign = when (align) {
+            LEFT -> Paint.Align.LEFT
+            RIGHT -> Paint.Align.RIGHT
+            else -> Paint.Align.CENTER
+        }
+        canvas.drawText(shown, x, y, text)
+        text.letterSpacing = 0f
+        return width
+    }
+
+    private fun zoneColor(s: TripSnapshot, pal: Palette) = when {
+        s.gMagnitude > s.harshG -> RED
+        s.gMagnitude > s.calmG -> AMBER
+        else -> pal.main
+    }
+
+    private fun mix(a: Int, b: Int, k: Float): Int {
+        val r = ((a shr 16 and 255) + ((b shr 16 and 255) - (a shr 16 and 255)) * k).toInt()
+        val g = ((a shr 8 and 255) + ((b shr 8 and 255) - (a shr 8 and 255)) * k).toInt()
+        val bl = ((a and 255) + ((b and 255) - (a and 255)) * k).toInt()
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or bl
+    }
+
+    private fun num(v: Float, decimals: Int): String = String.format(pl, "%." + decimals + "f", v)
 
     private fun duration(ms: Long): String {
         val min = ms / 60_000

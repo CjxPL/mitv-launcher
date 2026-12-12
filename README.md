@@ -70,6 +70,12 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 - **Trasa:** czas, dystans i średnia prędkość w ruchu.
 - **Horyzont wysokości:** przyrząd jak sztuczny horyzont w samolocie, tylko linia to poziom morza. Im wyżej jedziesz, tym niżej pod symbolem auta jest „morze”; w depresji symbol schodzi pod wodę. Symbol pochyla się z drogą, a pod przyrządem widać wysokość (n.p.m. lub p.p.m.), nachylenie („pod górę 4%”) i kierunek jazdy. Wysokość i nachylenie pochodzą z GPS, więc są orientacyjne (błąd zwykle kilka–kilkanaście metrów).
 
+**Tryby panelu:** Eco, Normal i Sport. Przełączasz je w aucie przyciskiem z tarczą (po prawej stronie ekranu) albo w aplikacji na telefonie.
+
+- **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.
+- **Normal:** progi 0,15 i 0,30 g, na środku wynik płynności.
+- **Sport:** na środku bieżące przeciążenie w skali do 1,0 g, obok maksima z trasy (hamowanie, zakręt, start). Opcjonalnie dźwięk silnika myśliwca zależny od przyspieszenia. Włączasz go i ustawiasz głośność w aplikacji na telefonie; jest syntetyzowany w telefonie i gra razem z muzyką. Na postoju milknie.
+
 Telefon musi leżeć nieruchomo, np. na ładowarce indukcyjnej albo w uchwycie. Kierunek jazdy aplikacja ustala sama na pierwszych kilometrach (napis „ustalam kierunek jazdy…”). Jeśli przełożysz telefon, ustali go od nowa.
 
 Panel można wyłączyć w aplikacji na telefonie. Wtedy w czasie jazdy widać tapetę albo własny obraz.

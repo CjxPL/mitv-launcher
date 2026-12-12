@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 
@@ -83,6 +84,37 @@ class MainActivity : Activity() {
             isChecked = Prefs.tripPanel(this@MainActivity)
             setPadding(0, pad, 0, pad)
             setOnCheckedChangeListener { _, checked -> Prefs.setTripPanel(this@MainActivity, checked) }
+        })
+
+        layout.addView(Button(this).apply {
+            text = "Tryb panelu podróży: " + Prefs.driveModeName(Prefs.driveMode(this@MainActivity))
+            setOnClickListener {
+                text = "Tryb panelu podróży: " + Prefs.driveModeName(Prefs.nextDriveMode(this@MainActivity))
+            }
+        })
+
+        layout.addView(Button(this).apply {
+            text = "Dźwięk przyspieszenia w trybie Sport: " + Prefs.soundName(Prefs.sound(this@MainActivity))
+            setOnClickListener {
+                text = "Dźwięk przyspieszenia w trybie Sport: " + Prefs.soundName(Prefs.nextSound(this@MainActivity))
+            }
+        })
+        val volumeLabel = TextView(this).apply {
+            text = "Głośność dźwięku: " + Prefs.soundVolume(this@MainActivity) + "%"
+        }
+        layout.addView(volumeLabel)
+        layout.addView(SeekBar(this).apply {
+            max = 100
+            progress = Prefs.soundVolume(this@MainActivity)
+            setPadding(pad, pad / 2, pad, pad)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                    Prefs.setSoundVolume(this@MainActivity, value)
+                    volumeLabel.text = "Głośność dźwięku: $value%"
+                }
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            })
         })
 
         layout.addView(Button(this).apply {

@@ -72,6 +72,12 @@ Once you pull away, a trip panel replaces the video:
 - **Trip:** time, distance and average moving speed.
 - **Altitude horizon:** an instrument styled like an aircraft attitude indicator, except the line is sea level. The higher you drive, the further the "sea" drops below the car symbol; below sea level the symbol goes underwater. The symbol tilts with the road, and the readout shows altitude (above or below sea level), road gradient ("pod górę 4%" = uphill 4%) and heading. Altitude and gradient come from GPS, so they are approximate (usually off by a few to a dozen or so metres).
 
+**Panel modes:** Eco, Normal and Sport. Switch them in the car with the dial button (right side of the screen) or in the phone app.
+
+- **Eco:** stricter smoothness thresholds (0.10 and 0.20 g) and the share of time driven smoothly.
+- **Normal:** thresholds of 0.15 and 0.30 g, with the smoothness score in the centre.
+- **Sport:** live g-force in the centre on a 1.0 g scale, with trip maximums (braking, cornering, launch) beside it. Optional fighter-jet engine sound that follows your acceleration. Turn it on and set its volume in the phone app; it is synthesised on the phone and plays alongside your music. It goes silent when you stop.
+
 The phone has to stay still, for example on a wireless charging pad or in a mount. The app works out which way the car is facing during the first few kilometres (the panel shows "ustalam kierunek jazdy…", i.e. "finding driving direction…"). If you move the phone, it starts again.
 
 You can turn the panel off in the phone app. You will then see your wallpaper or your own picture while driving.

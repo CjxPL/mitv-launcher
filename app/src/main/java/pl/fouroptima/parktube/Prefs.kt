@@ -31,4 +31,42 @@ object Prefs {
     fun setTripPanel(ctx: Context, value: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_TRIP_PANEL, value).apply()
     }
+
+    private const val KEY_DRIVE_MODE = "drive_mode"
+    val DRIVE_MODES = listOf("eco", "normal", "sport")
+
+    fun driveMode(ctx: Context): String =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_DRIVE_MODE, "normal") ?: "normal"
+
+    /** Przełącza Eco → Normal → Sport → Eco i zwraca nowy tryb. */
+    fun nextDriveMode(ctx: Context): String {
+        val next = DRIVE_MODES[(DRIVE_MODES.indexOf(driveMode(ctx)) + 1) % DRIVE_MODES.size]
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_DRIVE_MODE, next).apply()
+        return next
+    }
+
+    fun driveModeName(mode: String): String = when (mode) { "eco" -> "Eco"; "sport" -> "Sport"; else -> "Normal" }
+
+    private const val KEY_SOUND = "sound"
+    private const val KEY_SOUND_VOLUME = "sound_volume"
+    private val SOUNDS = listOf("off", "fighter")
+
+    /** Dźwięk przyspieszenia w trybie Sport: off albo fighter. */
+    fun sound(ctx: Context): String =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_SOUND, "off") ?: "off"
+
+    fun nextSound(ctx: Context): String {
+        val next = SOUNDS[(SOUNDS.indexOf(sound(ctx)) + 1) % SOUNDS.size]
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_SOUND, next).apply()
+        return next
+    }
+
+    fun soundName(sound: String): String = if (sound == "fighter") "Myśliwiec" else "Wyłączony"
+
+    fun soundVolume(ctx: Context): Int =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(KEY_SOUND_VOLUME, 40)
+
+    fun setSoundVolume(ctx: Context, value: Int) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt(KEY_SOUND_VOLUME, value).apply()
+    }
 }

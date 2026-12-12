@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import pl.fouroptima.parktube.Prefs
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -40,6 +41,16 @@ data class TripSnapshot(
     val bearingDeg: Float?,
     /** Nachylenie drogi w % z wysokości GPS na ostatnich ~300 m (przybliżone). */
     val gradientPct: Float?,
+    /** Tryb panelu: eco, normal albo sport. Od niego zależą progi i to, co jest na środku. */
+    val mode: String,
+    val calmG: Float,
+    val harshG: Float,
+    /** Udział czasu jazdy poniżej progu „płynnie”, w %. */
+    val calmPct: Int?,
+    /** Maksima z trasy w g; null, dopóki kierunek jazdy nie jest ustalony. */
+    val maxBrakeG: Float?,
+    val maxAccelG: Float?,
+    val maxLateralG: Float?,
     val sensorsAvailable: Boolean,
 )
 
@@ -60,7 +71,6 @@ class TripTracker(private val context: Context) : SensorEventListener {
         const val TAU_S = 0.5f           // wygładzanie: usuwa drgania, zostawia manewry
         const val CALM_G = 0.15f         // poniżej: jazda płynna
         const val HARSH_G = 0.30f        // powyżej: ostry manewr
-        const val HARSH_RESET_G = 0.20f
         const val MIN_SCORED_S = 30      // wynik pokazujemy po 30 s jazdy
         const val CAL_MIN_DVDT = 1.0f    // m/s², wyraźne przyspieszenie lub hamowanie
         const val CAL_DONE_WEIGHT = 8f
@@ -117,6 +127,19 @@ class TripTracker(private val context: Context) : SensorEventListener {
     private var smoothAltAtM = 0.0
     private val altTrack = ArrayDeque<Pair<Double, Double>>() // (dystans, wygładzona wysokość)
     private var gradientPct: Float? = null
+    private var calmSeconds = 0
+
+    // Bieżące wartości dla dźwięku (czytane z wątku audio).
+    @Volatile var liveMoving = false
+        private set
+    @Volatile var liveSpeed = 0f
+        private set
+    /** Przyspieszenie do przodu w g; przed ustaleniem kierunku przybliżone siłą przeciążenia. */
+    @Volatile var liveAccelG = 0f
+        private set
+    private var maxBrake = 0f
+    private var maxAccel = 0f
+    private var maxLateral = 0f
 
     fun start() {
         if (running) return
@@ -138,6 +161,10 @@ class TripTracker(private val context: Context) : SensorEventListener {
         stop()
         altitudeExecutor.shutdownNow()
     }
+
+    private val mode: String get() = Prefs.driveMode(context)
+    private val calmG: Float get() = when (mode) { "eco" -> 0.10f; "sport" -> 0.30f; else -> CALM_G }
+    private val harshG: Float get() = when (mode) { "eco" -> 0.20f; "sport" -> 0.60f; else -> HARSH_G }
 
     fun snapshot(): TripSnapshot {
         val (u, v) = fu to fv
@@ -171,6 +198,13 @@ class TripTracker(private val context: Context) : SensorEventListener {
             altitudeIsMsl = altitudeIsMsl,
             bearingDeg = bearingDeg,
             gradientPct = gradientPct,
+            mode = mode,
+            calmG = calmG,
+            harshG = harshG,
+            calmPct = if (scoredSeconds >= MIN_SCORED_S) calmSeconds * 100 / scoredSeconds else null,
+            maxBrakeG = if (calibrated) maxBrake else null,
+            maxAccelG = if (calibrated) maxAccel else null,
+            maxLateralG = if (calibrated) maxLateral else null,
             sensorsAvailable = hasGravity,
         )
     }
@@ -256,14 +290,28 @@ class TripTracker(private val context: Context) : SensorEventListener {
         fv += alpha * (v - fv)
 
         val g = hypot(fu, fv) / G
+        liveMoving = isMoving()
+        liveSpeed = lastSpeed
+        liveAccelG = if (calWeight >= CAL_DONE_WEIGHT) {
+            max(0f, (fu * calU + fv * calV) / hypot(calU, calV) / G)
+        } else g * 0.6f
         if (isMoving()) {
             tickPeakG = max(tickPeakG, g)
             peakG = max(peakG, g)
-            if (!harshActive && g > HARSH_G) {
+            val harsh = harshG
+            if (!harshActive && g > harsh) {
                 harshActive = true
                 harshEvents++
-            } else if (harshActive && g < HARSH_RESET_G) {
+            } else if (harshActive && g < harsh * 0.67f) {
                 harshActive = false
+            }
+            if (calWeight >= CAL_DONE_WEIGHT) {
+                val n = hypot(calU, calV)
+                val forward = (fu * calU + fv * calV) / n / G
+                val lateral = (fu * -calV + fv * calU) / n / G
+                maxBrake = max(maxBrake, -forward)
+                maxAccel = max(maxAccel, forward)
+                maxLateral = max(maxLateral, abs(lateral))
             }
         }
     }
@@ -418,10 +466,11 @@ class TripTracker(private val context: Context) : SensorEventListener {
                 movingMs += 1_000L
                 scoredSeconds++
                 penalty += when {
-                    tickPeakG > HARSH_G -> 3f
-                    tickPeakG > CALM_G -> 1f
+                    tickPeakG > harshG -> 3f
+                    tickPeakG > calmG -> 1f
                     else -> 0f
                 }
+                if (tickPeakG <= calmG) calmSeconds++
             }
             tickPeakG = 0f
             if (running) handler.postDelayed(this, 1_000L)

@@ -31,6 +31,8 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         renderer.setBlocked(blocked, reason, Prefs.audioWhileDriving(carContext))
     }
 
+    private val sound = SoundEngine(carContext, renderer.trip)
+
     init {
         lifecycle.addObserver(this)
     }
@@ -39,11 +41,13 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(renderer)
         guard.start()
         renderer.trip.start()
+        sound.start()
         requestMissingPermissions()
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         guard.stop()
+        sound.stop()
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(null)
         renderer.release()
     }
@@ -62,6 +66,10 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         // PAN włącza przewijanie gestem (onScroll / onFling) na ekranie auta.
         val mapActions = ActionStrip.Builder()
             .addAction(Action.PAN)
+            .addAction(iconAction(R.drawable.ic_mode) {
+                val mode = Prefs.nextDriveMode(carContext)
+                CarToast.makeText(carContext, "Tryb panelu: " + Prefs.driveModeName(mode), CarToast.LENGTH_SHORT).show()
+            })
             .build()
 
         return NavigationTemplate.Builder()
