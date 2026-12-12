@@ -77,6 +77,14 @@
             android:grantUriPermissions="true" />
 
         <activity
+            android:name=".PreviewActivity"
+            android:exported="false"
+            android:label="Podgląd panelu podróży"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+
+        <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:label="Logowanie" />

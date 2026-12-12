@@ -72,6 +72,8 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 
 **Okno mapy:** po prawej stronie panelu jest mapa okolicy (OpenStreetMap) obrócona w kierunku jazdy, z Twoją pozycją i okręgiem 250 m. Nie pokazuje trasy ani korków. W aplikacji na telefonie możesz zamienić ją z powrotem na horyzont wysokości.
 
+**Podgląd bez auta:** na ekranie głównym aplikacji stuknij „Podgląd panelu podróży (bez auta)”. Panel otworzy się poziomo na telefonie z udawaną jazdą (ruszenie, zakręt, hamowanie, postój). Możesz przełączać tryby i włączyć dźwięk.
+
 **Tryby panelu:** Eco, Normal i Sport. Przełączasz je w aucie przyciskiem z tarczą (po prawej stronie ekranu) albo w aplikacji na telefonie.
 
 - **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.

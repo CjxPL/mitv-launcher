@@ -144,7 +144,88 @@ class TripTracker(private val context: Context) : SensorEventListener {
     private var maxAccel = 0f
     private var maxLateral = 0f
 
+    // ---------- Podgląd na telefonie: udawana jazda ----------
+
+    private var demo = false
+    private var demoStart = 0L
+    private var demoLast = 0L
+    private var demoLat = 52.2495
+    private var demoLon = 21.0700
+    private var demoDist = 0.0
+    private var demoPeak = 0f
+    private var demoBrake = 0f
+    private var demoAccel = 0f
+    private var demoLateral = 0f
+
+    /** Włącza udawaną jazdę (pętla 24 s): ruszenie, jazda, zakręt, hamowanie, postój. Bez czujników i GPS. */
+    fun startDemo() {
+        demo = true
+        demoStart = SystemClock.elapsedRealtime()
+        demoLast = demoStart
+    }
+
+    private fun demoSnapshot(): TripSnapshot {
+        val now = SystemClock.elapsedRealtime()
+        val el = (now - demoStart) / 1000f
+        val dt = ((now - demoLast) / 1000f).coerceIn(0f, 0.5f)
+        demoLast = now
+        val c = el % 24f
+        fun wave(from: Float, len: Float) = kotlin.math.sin((c - from) / len * Math.PI).toFloat()
+        val forward: Float
+        val lateral: Float
+        val speed: Float
+        when {
+            c < 6f -> { forward = 0.06f + 0.30f * wave(0f, 6f); lateral = 0f; speed = 20f * c / 6f }
+            c < 10f -> { forward = 0.02f * kotlin.math.sin(c * 7f); lateral = 0.03f * kotlin.math.sin(c * 5f); speed = 20f }
+            c < 14f -> { forward = 0.02f; lateral = 0.32f * wave(10f, 4f); speed = 20f }
+            c < 18f -> { forward = -0.50f * wave(14f, 4f); lateral = 0f; speed = 20f * (18f - c) / 4f }
+            c < 20f -> { forward = 0f; lateral = 0f; speed = 0f }
+            else -> { forward = 0.12f * wave(20f, 4f); lateral = -0.12f * wave(20f, 4f); speed = 10f * (c - 20f) / 4f }
+        }
+        val mag = hypot(forward, lateral)
+        demoPeak = max(demoPeak, mag)
+        demoBrake = max(demoBrake, -forward)
+        demoAccel = max(demoAccel, forward)
+        demoLateral = max(demoLateral, abs(lateral))
+        val bearing = (45f + el * 3f) % 360f
+        val step = speed * dt
+        demoDist += step
+        val rad = Math.toRadians(bearing.toDouble())
+        demoLat += step * kotlin.math.cos(rad) / 111_320.0
+        demoLon += step * kotlin.math.sin(rad) / (111_320.0 * kotlin.math.cos(Math.toRadians(demoLat)))
+        liveMoving = speed > MOVING_MPS
+        liveSpeed = speed
+        liveAccelG = max(0f, forward)
+        return TripSnapshot(
+            gX = lateral,
+            gY = forward,
+            gMagnitude = mag,
+            calibrated = true,
+            peakG = demoPeak,
+            smoothness = if (el < 5f) null else 87,
+            harshEvents = if (el < 16f) 0 else ((el - 16f) / 24f).toInt() + 1,
+            tripMs = 42 * 60_000L + (el * 1000).toLong(),
+            distanceM = 31_400.0 + demoDist,
+            movingMs = 39 * 60_000L + (el * 1000).toLong(),
+            altitudeM = 182.0 + 20.0 * kotlin.math.sin(el / 30.0),
+            altitudeIsMsl = true,
+            bearingDeg = bearing,
+            gradientPct = (4.0 * kotlin.math.cos(el / 30.0)).toFloat(),
+            lat = demoLat,
+            lon = demoLon,
+            mode = mode,
+            calmG = calmG,
+            harshG = harshG,
+            calmPct = 78,
+            maxBrakeG = demoBrake,
+            maxAccelG = demoAccel,
+            maxLateralG = demoLateral,
+            sensorsAvailable = true,
+        )
+    }
+
     fun start() {
+        if (demo) return
         if (running) return
         running = true
         subscribeSensors()
@@ -170,6 +251,7 @@ class TripTracker(private val context: Context) : SensorEventListener {
     private val harshG: Float get() = when (mode) { "eco" -> 0.20f; "sport" -> 0.60f; else -> HARSH_G }
 
     fun snapshot(): TripSnapshot {
+        if (demo) return demoSnapshot()
         val (u, v) = fu to fv
         val mag = hypot(u, v) / G
         val calibrated = calWeight >= CAL_DONE_WEIGHT

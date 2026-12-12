@@ -74,6 +74,8 @@ Once you pull away, a trip panel replaces the video:
 
 **Map window:** the right side of the panel shows a map of your surroundings (OpenStreetMap), rotated to your heading, with your position and a 250 m ring. It shows no route and no traffic. You can switch it back to the altitude horizon in the phone app.
 
+**Preview without a car:** on the app's main screen tap "Podgląd panelu podróży (bez auta)" (trip panel preview). The panel opens in landscape on your phone with a simulated drive (pull-away, corner, braking, stop). You can switch modes and turn on the sound.
+
 **Panel modes:** Eco, Normal and Sport. Switch them in the car with the dial button (right side of the screen) or in the phone app.
 
 - **Eco:** stricter smoothness thresholds (0.10 and 0.20 g) and the share of time driven smoothly.

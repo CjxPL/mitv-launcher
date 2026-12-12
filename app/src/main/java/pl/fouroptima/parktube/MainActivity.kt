@@ -66,6 +66,11 @@ class MainActivity : Activity() {
             }
         })
 
+        layout.addView(Button(this).apply {
+            text = "Podgląd panelu podróży (bez auta)"
+            setOnClickListener { startActivity(Intent(this@MainActivity, PreviewActivity::class.java)) }
+        })
+
         layout.addView(TextView(this).apply {
             text = "Logowanie do serwisów (na telefonie)"
             textSize = 18f
