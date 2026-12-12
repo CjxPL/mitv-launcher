@@ -38,6 +38,8 @@ data class TripSnapshot(
     val altitudeM: Double?,
     val altitudeIsMsl: Boolean,
     val bearingDeg: Float?,
+    /** Nachylenie drogi w % z wysokości GPS na ostatnich ~300 m (przybliżone). */
+    val gradientPct: Float?,
     val sensorsAvailable: Boolean,
 )
 
@@ -65,6 +67,8 @@ class TripTracker(private val context: Context) : SensorEventListener {
         const val CAL_MAX_TURN_DEG = 10f
         const val MOVED_COS = 0.94f      // ok. 20°: telefon się przesunął → kalibracja od nowa
         const val MAX_ACCURACY_M = 30f
+        const val GRADE_WINDOW_M = 300.0 // odcinek do liczenia nachylenia
+        const val ALT_TAU_M = 60.0       // wygładzanie wysokości po przejechanym dystansie
     }
 
     private val sensorManager = context.getSystemService(SensorManager::class.java)
@@ -109,6 +113,10 @@ class TripTracker(private val context: Context) : SensorEventListener {
     private var altitudeM: Double? = null
     private var altitudeIsMsl = false
     private var bearingDeg: Float? = null
+    private var smoothAlt: Double? = null
+    private var smoothAltAtM = 0.0
+    private val altTrack = ArrayDeque<Pair<Double, Double>>() // (dystans, wygładzona wysokość)
+    private var gradientPct: Float? = null
 
     fun start() {
         if (running) return
@@ -162,6 +170,7 @@ class TripTracker(private val context: Context) : SensorEventListener {
             altitudeM = altitudeM,
             altitudeIsMsl = altitudeIsMsl,
             bearingDeg = bearingDeg,
+            gradientPct = gradientPct,
             sensorsAvailable = hasGravity,
         )
     }
@@ -362,6 +371,7 @@ class TripTracker(private val context: Context) : SensorEventListener {
                             altitudeM = loc.altitude
                             altitudeIsMsl = false
                         }
+                        trackGradient(altitudeM!!)
                     }
                 }
             } catch (_: Exception) {
@@ -369,7 +379,32 @@ class TripTracker(private val context: Context) : SensorEventListener {
         } else {
             altitudeM = loc.altitude
             altitudeIsMsl = false
+            trackGradient(loc.altitude)
         }
+    }
+
+    /**
+     * Nachylenie: różnica wygładzonej wysokości na ostatnich 300 m drogi.
+     * GPS mierzy wysokość z błędem kilku–kilkunastu metrów, więc wynik jest orientacyjny.
+     */
+    private fun trackGradient(alt: Double) {
+        val prev = smoothAlt
+        val dist = distanceM
+        smoothAlt = if (prev == null) alt else {
+            val k = ((dist - smoothAltAtM) / ALT_TAU_M).coerceIn(0.0, 1.0)
+            prev + k * (alt - prev)
+        }
+        smoothAltAtM = dist
+        if (!isMoving()) return
+        val a = smoothAlt ?: return
+        val last = altTrack.lastOrNull()
+        if (last == null || dist - last.first >= 20.0) altTrack.addLast(dist to a)
+        while (altTrack.size > 2 && dist - altTrack[1].first >= GRADE_WINDOW_M) altTrack.removeFirst()
+        val first = altTrack.firstOrNull() ?: return
+        val span = dist - first.first
+        gradientPct = if (span >= GRADE_WINDOW_M * 0.8) {
+            ((a - first.second) / span * 100.0).toFloat().coerceIn(-20f, 20f)
+        } else null
     }
 
     // ---------- Co sekundę ----------

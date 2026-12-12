@@ -69,7 +69,8 @@ Once you pull away, a trip panel replaces the video:
 
 - **G-meter:** the dot shows the force you feel when braking (up), accelerating (down) and cornering. Green is smooth, orange is noticeable, red is harsh.
 - **Driving smoothness (0–100):** fewer hard braking, acceleration and cornering moments mean a higher score. It appears after 30 seconds of driving.
-- **Trip:** time, distance, average moving speed, altitude above sea level and heading.
+- **Trip:** time, distance and average moving speed.
+- **Altitude horizon:** an instrument styled like an aircraft attitude indicator, except the line is sea level. The higher you drive, the further the "sea" drops below the car symbol; below sea level the symbol goes underwater. The symbol tilts with the road, and the readout shows altitude (above or below sea level), road gradient ("pod górę 4%" = uphill 4%) and heading. Altitude and gradient come from GPS, so they are approximate (usually off by a few to a dozen or so metres).
 
 The phone has to stay still, for example on a wireless charging pad or in a mount. The app works out which way the car is facing during the first few kilometres (the panel shows "ustalam kierunek jazdy…", i.e. "finding driving direction…"). If you move the phone, it starts again.
 

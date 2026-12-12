@@ -67,7 +67,8 @@ Po ruszeniu zamiast wideo pojawia się panel podróży:
 
 - **G-metr:** kropka pokazuje przeciążenie przy hamowaniu (w górę), przyspieszaniu (w dół) i w zakrętach. Kolor: zielony płynnie, pomarańczowy wyraźnie, czerwony ostro.
 - **Płynność jazdy (0–100):** im mniej gwałtownych hamowań, przyspieszeń i ostrych zakrętów, tym wyższy wynik. Pojawia się po 30 sekundach jazdy.
-- **Trasa:** czas, dystans, średnia prędkość w ruchu, wysokość nad poziomem morza i kierunek jazdy.
+- **Trasa:** czas, dystans i średnia prędkość w ruchu.
+- **Horyzont wysokości:** przyrząd jak sztuczny horyzont w samolocie, tylko linia to poziom morza. Im wyżej jedziesz, tym niżej pod symbolem auta jest „morze”; w depresji symbol schodzi pod wodę. Symbol pochyla się z drogą, a pod przyrządem widać wysokość (n.p.m. lub p.p.m.), nachylenie („pod górę 4%”) i kierunek jazdy. Wysokość i nachylenie pochodzą z GPS, więc są orientacyjne (błąd zwykle kilka–kilkanaście metrów).
 
 Telefon musi leżeć nieruchomo, np. na ładowarce indukcyjnej albo w uchwycie. Kierunek jazdy aplikacja ustala sama na pierwszych kilometrach (napis „ustalam kierunek jazdy…”). Jeśli przełożysz telefon, ustali go od nowa.
 
