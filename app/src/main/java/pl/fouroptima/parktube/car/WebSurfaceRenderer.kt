@@ -70,6 +70,10 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     private var overlay: FrameLayout? = null
     private var overlayText: TextView? = null
     private var overlayImage: ImageView? = null
+    private var tripPanel: TripPanelView? = null
+
+    /** Dane do panelu podróży: zbierane przez cały czas sesji w aucie, nie tylko gdy panel widać. */
+    val trip = TripTracker(context)
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
@@ -205,6 +209,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
 
     fun release() {
         tearDown()
+        trip.release()
     }
 
     // ---------- Wnętrze ----------
@@ -260,6 +265,8 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         val overlayView = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK) }
         val image = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         overlayView.addView(image, matchParent())
+        val panel = TripPanelView(ctx, trip)
+        overlayView.addView(panel, matchParent())
         val caption = TextView(ctx).apply {
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -277,6 +284,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlay = overlayView
         overlayText = caption
         overlayImage = image
+        tripPanel = panel
 
         applyUserAgent()
         web.loadUrl(currentUrl)
@@ -316,6 +324,24 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         val o = overlay ?: return
         val caption = overlayText ?: return
         val image = overlayImage ?: return
+        val panel = tripPanel
+        if (blocked && panel != null && Prefs.tripPanel(context)) {
+            // Panel podróży zamiast tapety.
+            val notes = mutableListOf("Wideo wróci na postoju")
+            if (blockReason.isNotEmpty() && blockReason != "Auto jest w ruchu") {
+                notes += blockReason.replace("\n", " ")
+            }
+            if (audioWhileDriving) notes += "dźwięk gra dalej"
+            panel.caption = notes.joinToString(" · ")
+            panel.visibility = View.VISIBLE
+            image.setImageDrawable(null)
+            caption.visibility = View.GONE
+            o.visibility = View.VISIBLE
+            if (!audioWhileDriving) webView?.evaluateJavascript(PAUSE_JS, null)
+            return
+        }
+        panel?.visibility = View.GONE
+        caption.visibility = View.VISIBLE
         if (blocked) {
             val sound = if (audioWhileDriving) "\n\nDźwięk gra dalej." else ""
             val background = DriveBackground.load(context, surfaceWidth, surfaceHeight)
@@ -355,12 +381,12 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         val a = visibleArea ?: return
         if (surfaceWidth == 0 || surfaceHeight == 0) return
         // Treść tylko w obszarze niezasłoniętym przez przyciski Android Auto.
-        c.setPadding(
-            a.left.coerceAtLeast(0),
-            a.top.coerceAtLeast(0),
-            (surfaceWidth - a.right).coerceAtLeast(0),
-            (surfaceHeight - a.bottom).coerceAtLeast(0),
-        )
+        val left = a.left.coerceAtLeast(0)
+        val top = a.top.coerceAtLeast(0)
+        val right = (surfaceWidth - a.right).coerceAtLeast(0)
+        val bottom = (surfaceHeight - a.bottom).coerceAtLeast(0)
+        c.setPadding(left, top, right, bottom)
+        tripPanel?.setPadding(left, top, right, bottom)
     }
 
     private fun tearDown() {
@@ -381,6 +407,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlay = null
         overlayText = null
         overlayImage = null
+        tripPanel = null
         virtualDisplay?.release()
         virtualDisplay = null
     }

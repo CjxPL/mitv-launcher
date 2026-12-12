@@ -136,7 +136,7 @@ class PairingService : Service() {
 
     private fun builder(): Notification.Builder =
         (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this))
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("ParkTube — parowanie")
             .setContentIntent(openSetup())
 

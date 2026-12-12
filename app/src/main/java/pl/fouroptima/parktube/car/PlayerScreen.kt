@@ -38,6 +38,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     override fun onCreate(owner: LifecycleOwner) {
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(renderer)
         guard.start()
+        renderer.trip.start()
         requestMissingPermissions()
     }
 
@@ -90,7 +91,11 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         if (needed.isEmpty()) return
         try {
             // Okno z prośbą o zgodę pokazuje się na telefonie.
-            carContext.requestPermissions(needed) { _, _ -> guard.restart() }
+            carContext.requestPermissions(needed) { _, _ ->
+                guard.restart()
+                renderer.trip.stop()
+                renderer.trip.start()
+            }
         } catch (_: Exception) {
             // Starszy host: zgody nadaje się w aplikacji na telefonie.
         }

@@ -83,6 +83,13 @@ class MainActivity : Activity() {
             setPadding(0, pad, 0, 0)
         })
 
+        layout.addView(Switch(this).apply {
+            text = "Podczas jazdy pokazuj panel podróży (G-metr, płynność, trasa) zamiast tła. Telefon połóż nieruchomo, np. na ładowarce."
+            isChecked = Prefs.tripPanel(this@MainActivity)
+            setPadding(0, pad, 0, pad)
+            setOnCheckedChangeListener { _, checked -> Prefs.setTripPanel(this@MainActivity, checked) }
+        })
+
         layout.addView(Button(this).apply {
             text = "Tło podczas jazdy: tapeta telefonu (nadaj dostęp)"
             setOnClickListener { openAllFilesAccess() }

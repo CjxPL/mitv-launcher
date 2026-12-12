@@ -21,4 +21,14 @@ object Prefs {
     fun setAudioWhileDriving(ctx: Context, value: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUDIO, value).apply()
     }
+
+    private const val KEY_TRIP_PANEL = "trip_panel"
+
+    /** W czasie jazdy: panel podróży (domyślnie) albo tapeta. */
+    fun tripPanel(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_TRIP_PANEL, true)
+
+    fun setTripPanel(ctx: Context, value: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_TRIP_PANEL, value).apply()
+    }
 }

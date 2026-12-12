@@ -59,9 +59,21 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 ## Using the app
 
 - **Signing in:** sign in to a service in the app on your phone, then tap "Odśwież" (Refresh) in the car.
-- **Services:** the house button opens the service list (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, Player, TVP VOD, CDA). Not every service will work, as some require their own app.
+- **Services:** the house button opens the service list (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Not every service will work, as some require their own app.
 - **Controls:** a tap is a click. Scrolling works after you turn on pan mode. Buttons: back, services, search / type text, refresh.
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.
+
+## Trip panel while driving
+
+Once you pull away, a trip panel replaces the video:
+
+- **G-meter:** the dot shows the force you feel when braking (up), accelerating (down) and cornering. Green is smooth, orange is noticeable, red is harsh.
+- **Driving smoothness (0–100):** fewer hard braking, acceleration and cornering moments mean a higher score. It appears after 30 seconds of driving.
+- **Trip:** time, distance, average moving speed, altitude above sea level and heading.
+
+The phone has to stay still, for example on a wireless charging pad or in a mount. The app works out which way the car is facing during the first few kilometres (the panel shows "ustalam kierunek jazdy…", i.e. "finding driving direction…"). If you move the phone, it starts again.
+
+You can turn the panel off in the phone app. You will then see your wallpaper or your own picture while driving.
 
 ## Driving lock
 

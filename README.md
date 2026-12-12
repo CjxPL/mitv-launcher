@@ -57,9 +57,21 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 ## Korzystanie
 
 - **Logowanie:** zaloguj się do serwisu w aplikacji na telefonie, potem w aucie stuknij „Odśwież”.
-- **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, Player, TVP VOD, CDA). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
+- **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
 - **Sterowanie:** stuknięcie to kliknięcie. Przewijanie działa po włączeniu trybu przesuwania. Przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
+
+## Panel podróży w czasie jazdy
+
+Po ruszeniu zamiast wideo pojawia się panel podróży:
+
+- **G-metr:** kropka pokazuje przeciążenie przy hamowaniu (w górę), przyspieszaniu (w dół) i w zakrętach. Kolor: zielony płynnie, pomarańczowy wyraźnie, czerwony ostro.
+- **Płynność jazdy (0–100):** im mniej gwałtownych hamowań, przyspieszeń i ostrych zakrętów, tym wyższy wynik. Pojawia się po 30 sekundach jazdy.
+- **Trasa:** czas, dystans, średnia prędkość w ruchu, wysokość nad poziomem morza i kierunek jazdy.
+
+Telefon musi leżeć nieruchomo, np. na ładowarce indukcyjnej albo w uchwycie. Kierunek jazdy aplikacja ustala sama na pierwszych kilometrach (napis „ustalam kierunek jazdy…”). Jeśli przełożysz telefon, ustali go od nowa.
+
+Panel można wyłączyć w aplikacji na telefonie. Wtedy w czasie jazdy widać tapetę albo własny obraz.
 
 ## Blokada w czasie jazdy
 
