@@ -59,7 +59,7 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 ## Using the app
 
 - **Signing in:** sign in to a service in the app on your phone, then tap "Odśwież" (Refresh) in the car.
-- **Services:** the house button opens the service list (YouTube, Netflix, Prime Video and others). Not every service will work, as some require their own app.
+- **Services:** the house button opens the service list (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, Player, TVP VOD, CDA). Not every service will work, as some require their own app.
 - **Controls:** a tap is a click. Scrolling works after you turn on pan mode. Buttons: back, services, search / type text, refresh.
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.
 

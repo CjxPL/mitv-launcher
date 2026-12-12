@@ -5,6 +5,8 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -44,6 +46,13 @@ class LoginActivity : Activity() {
             }
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            // Serwisy z zabezpieczonym wideo (HBO Max, Netflix…) sprawdzają moduł DRM już przy logowaniu.
+            webChromeClient = object : WebChromeClient() {
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    val drm = PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID
+                    if (request.resources.contains(drm)) request.grant(arrayOf(drm)) else request.deny()
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val scheme = request.url.scheme ?: return true

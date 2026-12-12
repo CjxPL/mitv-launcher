@@ -57,7 +57,7 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 ## Korzystanie
 
 - **Logowanie:** zaloguj się do serwisu w aplikacji na telefonie, potem w aucie stuknij „Odśwież”.
-- **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video i inne). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
+- **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, Player, TVP VOD, CDA). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
 - **Sterowanie:** stuknięcie to kliknięcie. Przewijanie działa po włączeniu trybu przesuwania. Przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 

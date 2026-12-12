@@ -18,6 +18,7 @@ object Services {
         Service("prime", "Prime Video", "https://www.primevideo.com/", desktop = true),
         Service("disney", "Disney+", "https://www.disneyplus.com/", desktop = true),
         Service("hbomax", "HBO Max", "https://www.hbomax.com/", desktop = true),
+        Service("canalplus", "Canal+", "https://www.canalplus.com/pl/", desktop = true),
         Service("player", "Player", "https://player.pl/", desktop = false),
         Service("tvp", "TVP VOD", "https://vod.tvp.pl/", desktop = false),
         Service("cda", "CDA", "https://www.cda.pl/", desktop = false),
