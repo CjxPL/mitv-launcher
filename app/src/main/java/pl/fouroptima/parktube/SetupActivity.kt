@@ -177,6 +177,12 @@ class SetupActivity : Activity() {
                         return@Thread
                     }
                 }
+                // Raz: zgoda na samodzielne włączanie debugowania przy przyszłych aktualizacjach.
+                if (pl.fouroptima.parktube.adb.Updater.grantSecureSettings(this, adb)) {
+                    append("Automatyczne aktualizacje: włączone.")
+                } else {
+                    append("Automatyczne aktualizacje: telefon nie pozwolił (na Xiaomi włącz „Debugowanie USB (ustawienia zabezpieczeń)”). Aktualizacja nadal zadziała, ale debugowanie trzeba będzie włączać ręcznie.")
+                }
                 Installer.stageOwnApk(this)
                 val out = Installer.installStaged(this, adb)
                 append("Polecenie wysłane. Potwierdź okno instalacji na telefonie.")

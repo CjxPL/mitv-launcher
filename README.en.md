@@ -63,6 +63,12 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 - **Controls:** a tap is a click. Scrolling works after you turn on pan mode. Buttons: back, services, search / type text, refresh.
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.
 
+## Updating
+
+From version 0.14.0 a new version shows up on the app's main screen. Tap "Aktualizuj" (Update): ParkTube downloads the file, turns on wireless debugging, connects without a code, installs itself with the Google Play attribution and turns debugging off again. You only confirm the system install dialog. The phone has to be on Wi-Fi.
+
+Requirement: ParkTube must have been paired once through the "Konfiguracja / instalacja" setup wizard. During that install it grants itself permission to switch wireless debugging. On Xiaomi phones this needs the "USB debugging (Security settings)" toggle in developer options; without it updating still works, but you turn wireless debugging on by hand.
+
 ## Trip panel while driving
 
 Once you pull away, a trip panel replaces the video. The whole screen changes colour with the mode (Eco teal, Normal navy, Sport red) and the road in the background moves at the speed of the car. The three main panels are slightly translucent: the centre one is pushed forward, the side ones angle outwards.

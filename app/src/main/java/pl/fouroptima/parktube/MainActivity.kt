@@ -25,6 +25,7 @@ import android.widget.TextView
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
+    private lateinit var updateCard: UpdateCard
 
     private companion object {
         const val REQ_PICK_IMAGE = 7
@@ -43,6 +44,9 @@ class MainActivity : Activity() {
             text = "ParkTube"
             textSize = 26f
         })
+
+        updateCard = UpdateCard(this)
+        layout.addView(updateCard.view)
 
         status = TextView(this).apply { setPadding(0, pad, 0, pad) }
         layout.addView(status)
@@ -187,6 +191,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Jeśli aktualizacja właśnie się zakończyła, a powiadomienie nie zostało stuknięte.
+        if (pl.fouroptima.parktube.adb.Updater.finishIfUpdated(this)) UpdateActivity.open(this, done = true)
+        updateCard.refresh()
         refreshStatus()
         refreshServices()
     }

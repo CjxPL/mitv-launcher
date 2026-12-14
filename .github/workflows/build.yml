@@ -27,7 +27,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk ParkTube.apk
+          CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          NAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          jq -n --argjson code "$CODE" --arg name "$NAME" --rawfile notes UPDATE_NOTES.txt \
+            '{versionCode:$code, versionName:$name, notes:($notes|split("\n")|map(select(length>0)))}' > version.json
+          cat version.json
           gh release delete parktube-latest --cleanup-tag -y || true
-          gh release create parktube-latest ParkTube.apk \
+          gh release create parktube-latest ParkTube.apk version.json \
             --target "$GITHUB_SHA" --title "ParkTube (najnowsza wersja)" \
             --notes-file RELEASE_NOTES.md --latest=false

@@ -61,6 +61,12 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 - **Sterowanie:** stuknięcie to kliknięcie. Przewijanie działa po włączeniu trybu przesuwania. Przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 
+## Aktualizacja
+
+Od wersji 0.14.0 nowa wersja pokazuje się na ekranie głównym aplikacji. Stuknij „Aktualizuj”: ParkTube sam pobierze plik, włączy debugowanie bezprzewodowe, połączy się bez kodu, zainstaluje się z oznaczeniem Google Play i wyłączy debugowanie. Potwierdzasz tylko systemowe okno instalacji. Telefon musi być w Wi-Fi.
+
+Warunek: ParkTube musi być raz sparowany przez kreator „Konfiguracja / instalacja”. Przy tej instalacji nadaje sobie uprawnienie do włączania debugowania. Na telefonach Xiaomi wymaga to przełącznika „Debugowanie USB (ustawienia zabezpieczeń)” w opcjach programisty; bez niego aktualizacja też zadziała, ale debugowanie bezprzewodowe włączasz ręcznie.
+
 ## Panel podróży w czasie jazdy
 
 Po ruszeniu zamiast wideo pojawia się panel podróży. Cały ekran zmienia kolory razem z trybem (Eco turkusowy, Normal granatowy, Sport czerwony), a droga w tle porusza się z prędkością auta. Trzy główne panele są lekko przezroczyste: środkowy jest wysunięty do przodu, boczne odchylone na zewnątrz.
