@@ -79,7 +79,9 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
             SubjectPublicKeyInfo.getInstance(publicKey.encoded),
         )
         val signer = JcaContentSignerBuilder("SHA512withRSA").build(signingKey)
-        return JcaX509CertificateConverter().setProvider(BouncyCastleProvider.PROVIDER_NAME)
+        // Własna instancja BouncyCastle, a nie nazwa „BC”: w Androidzie nazwa „BC” może wskazywać
+        // systemową, okrojoną wersję bez fabryki certyfikatów X.509 („X.509 not found”).
+        return JcaX509CertificateConverter().setProvider(BouncyCastleProvider())
             .getCertificate(builder.build(signer))
     }
 

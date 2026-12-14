@@ -15,8 +15,8 @@ android {
         applicationId = "pl.fouroptima.parktube"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.13.0"
+        versionCode = 20
+        versionName = "0.13.1"
     }
 
     // Stały klucz, żeby kolejne wersje instalowały się jako aktualizacja.
