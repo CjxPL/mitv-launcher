@@ -60,7 +60,7 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 
 - **Signing in:** sign in to a service in the app on your phone, then tap "Odśwież" (Refresh) in the car. The service list on the phone shows each service's icon and status: "Zalogowano" (signed in). The app checks YouTube and Netflix by itself. For other services it asks whether you are signed in when you leave the sign-in window and remembers your answer. In the car, signed-in services come first.
 - **Services:** the house button opens the service list (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Not every service will work, as some require their own app.
-- **Controls:** a tap is a click. Scrolling works after you turn on pan mode. Buttons: back, services, search / type text, refresh.
+- **Controls:** the "P" button or a tap on the picture opens the ParkTube menu bar at the top of the screen: Back, Services, Search, Reload, Panel or Video, Mode and Car data. The bar hides after 5 seconds. While it is open, a tap on the picture clicks the page. Scrolling works after turning on pan mode (Android Auto button).
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.
 
 ## Updating

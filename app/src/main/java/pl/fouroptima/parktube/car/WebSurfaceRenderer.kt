@@ -71,6 +71,17 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     private var overlayText: TextView? = null
     private var overlayImage: ImageView? = null
     private var tripPanel: TripPanelView? = null
+    private var menu: CarMenuView? = null
+
+    /** Wybór z menu ParkTube (obsługuje PlayerScreen). */
+    var onMenu: ((CarMenuView.Item) -> Unit)? = null
+
+    /** Krótki komunikat na ekranie auta. */
+    var onNotice: ((String) -> Unit)? = null
+
+    // Na postoju panel zostaje, dopóki kierowca nie stuknie „Wideo”.
+    private var videoChosen = false
+    private var parkedSince = 0L
 
     /** Dane do panelu podróży: zbierane przez cały czas sesji w aucie, nie tylko gdy panel widać. */
     val trip = TripTracker(context)
@@ -131,12 +142,40 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     override fun onStableAreaChanged(stableArea: Rect) = Unit
 
     override fun onClick(x: Float, y: Float) {
-        if (blocked) {
-            // W czasie jazdy dotyk obsługuje tylko suwak trybu na panelu podróży.
-            val panel = tripPanel
-            if (panel != null && panel.visibility == View.VISIBLE) panel.handleTap(x, y)
+        val m = menu
+        // 1. Pasek menu ParkTube.
+        if (m != null && m.covers(x, y)) {
+            m.bump()
+            val item = m.hitTest(x, y) ?: return
+            when {
+                !m.isEnabled(item) -> onNotice?.invoke("Dostępne tylko na postoju")
+                item == CarMenuView.Item.CLOSE -> m.hideNow()
+                else -> {
+                    onMenu?.invoke(item)
+                    syncMenu()
+                }
+            }
             return
         }
+        // 2. Panel podróży: suwak trybu, przycisk „Wideo”, a poza nimi menu.
+        val panel = tripPanel
+        val o = overlay
+        if (o != null && o.visibility == View.VISIBLE) {
+            if (panel != null && panel.visibility == View.VISIBLE) {
+                when (panel.handleTap(x, y)) {
+                    TripPanelView.TAP_VIDEO -> { showVideo(); return }
+                    TripPanelView.TAP_MODE -> { syncMenu(); return }
+                }
+            }
+            toggleMenu()
+            return
+        }
+        // 3. Wideo: pierwsze stuknięcie pokazuje menu, przy otwartym menu stuknięcie klika w stronę.
+        if (m != null && m.visibility != View.VISIBLE) {
+            toggleMenu()
+            return
+        }
+        m?.bump()
         val target = root ?: return
         val t = SystemClock.uptimeMillis()
         dispatchTouch(target, MotionEvent.ACTION_DOWN, x, y, t, t)
@@ -144,14 +183,14 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     }
 
     override fun onScroll(distanceX: Float, distanceY: Float) {
-        if (blocked || fullscreenView != null) return
+        if (blocked || fullscreenView != null || overlay?.visibility == View.VISIBLE) return
         val dx = (distanceX / density).toInt()
         val dy = (distanceY / density).toInt()
         webView?.evaluateJavascript("window.scrollBy($dx,$dy);", null)
     }
 
     override fun onFling(velocityX: Float, velocityY: Float) {
-        if (blocked || fullscreenView != null) return
+        if (blocked || fullscreenView != null || overlay?.visibility == View.VISIBLE) return
         val dy = (-velocityY * 0.3f / density).toInt()
         webView?.evaluateJavascript("window.scrollBy({top:$dy,behavior:'smooth'});", null)
     }
@@ -205,7 +244,42 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         webView?.loadUrl(url)
     }
 
+    fun toggleMenu() {
+        menu?.toggle()
+        syncMenu()
+    }
+
+    /** Na postoju: zamiast panelu pokaż wideo. */
+    fun showVideo() {
+        if (blocked) {
+            onNotice?.invoke("Wideo tylko na postoju")
+            return
+        }
+        videoChosen = true
+        applyBlockedState()
+    }
+
+    /** Wróć do panelu podróży. */
+    fun showPanel() {
+        videoChosen = false
+        applyBlockedState()
+    }
+
+    private fun syncMenu() {
+        val m = menu ?: return
+        m.driving = blocked
+        m.panelShown = overlay?.visibility == View.VISIBLE
+        m.modeName = Prefs.driveModeName(Prefs.driveMode(context))
+        m.invalidate()
+    }
+
     fun setBlocked(blocked: Boolean, reason: String, audioWhileDriving: Boolean) {
+        if (blocked) {
+            videoChosen = false
+            parkedSince = 0L
+        } else if (this.blocked || parkedSince == 0L) {
+            parkedSince = SystemClock.elapsedRealtime()
+        }
         this.blocked = blocked
         this.blockReason = reason
         this.audioWhileDriving = audioWhileDriving
@@ -278,6 +352,8 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         }
         overlayView.addView(caption, matchParent())
         rootLayout.addView(overlayView, matchParent())
+        val menuView = CarMenuView(ctx)
+        rootLayout.addView(menuView, matchParent())
 
         p.setContentView(rootLayout)
         p.show()
@@ -290,6 +366,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlayText = caption
         overlayImage = image
         tripPanel = panel
+        menu = menuView
 
         applyUserAgent()
         web.loadUrl(currentUrl)
@@ -330,9 +407,11 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         val caption = overlayText ?: return
         val image = overlayImage ?: return
         val panel = tripPanel
-        if (blocked && panel != null && Prefs.tripPanel(context)) {
-            // Panel podróży zamiast tapety.
-            val notes = mutableListOf("Wideo wróci na postoju")
+        val panelMode = panel != null && Prefs.tripPanel(context) && (blocked || !videoChosen)
+        if (panelMode && panel != null) {
+            // Panel podróży: w czasie jazdy zawsze, na postoju dopóki kierowca nie wybierze wideo.
+            panel.parkedSince = if (blocked) 0L else parkedSince
+            val notes = mutableListOf("Wideo dostępne na postoju")
             if (blockReason.isNotEmpty() && blockReason != "Auto jest w ruchu") {
                 notes += blockReason.replace("\n", " ")
             }
@@ -343,6 +422,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
             caption.visibility = View.GONE
             o.visibility = View.VISIBLE
             if (!audioWhileDriving) webView?.evaluateJavascript(PAUSE_JS, null)
+            syncMenu()
             return
         }
         panel?.visibility = View.GONE
@@ -379,6 +459,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
             o.visibility = View.GONE
             image.setImageDrawable(null)
         }
+        syncMenu()
     }
 
     private fun applyVisibleArea() {
@@ -392,6 +473,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         val bottom = (surfaceHeight - a.bottom).coerceAtLeast(0)
         c.setPadding(left, top, right, bottom)
         tripPanel?.setPadding(left, top, right, bottom)
+        menu?.setPadding(left, top, right, bottom)
     }
 
     private fun tearDown() {
@@ -413,6 +495,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlayText = null
         overlayImage = null
         tripPanel = null
+        menu = null
         virtualDisplay?.release()
         virtualDisplay = null
     }

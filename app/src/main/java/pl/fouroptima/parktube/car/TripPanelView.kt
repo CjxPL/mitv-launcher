@@ -43,20 +43,23 @@ import kotlin.math.tan
  */
 class TripPanelView(context: Context, private val tracker: TripTracker) : View(context) {
 
-    private companion object {
-        const val VH = 720f
-        const val HORIZON = 292f
-        const val TEXT = 0xFFEAF2FF.toInt()
-        const val AMBER = 0xFFFFC168.toInt()
-        const val RED = 0xFFFF5D5D.toInt()
-        const val WHITE = 0xFFFFFFFF.toInt()
-        const val TRAIL = 24
-        const val FRAME_MS = 80L
-        const val ALT_RANGE_M = 300.0
-        const val LEFT = 0
-        const val CENTER = 1
-        const val RIGHT = 2
-        val MODES = listOf("eco", "normal", "sport")
+    companion object {
+        const val TAP_NONE = 0
+        const val TAP_MODE = 1
+        const val TAP_VIDEO = 2
+        private const val VH = 720f
+        private const val HORIZON = 292f
+        private const val TEXT = 0xFFEAF2FF.toInt()
+        private const val AMBER = 0xFFFFC168.toInt()
+        private const val RED = 0xFFFF5D5D.toInt()
+        private const val WHITE = 0xFFFFFFFF.toInt()
+        private const val TRAIL = 24
+        private const val FRAME_MS = 80L
+        private const val ALT_RANGE_M = 300.0
+        private const val LEFT = 0
+        private const val CENTER = 1
+        private const val RIGHT = 2
+        private val MODES = listOf("eco", "normal", "sport")
     }
 
     /** Kolory jednego trybu: tło, droga, panele, akcenty. */
@@ -155,6 +158,11 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
     private var originX = 0f
     private var originY = 0f
     private val modeHit = Array(3) { RectF() }
+    private val videoHit = RectF()
+
+    /** Czas (elapsedRealtime) początku postoju, gdy panel jest pokazany na postoju; 0 w czasie jazdy. */
+    var parkedSince: Long = 0L
+        set(value) { field = value; invalidate() }
 
     private val frame = object : Runnable {
         override fun run() {
@@ -181,8 +189,11 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
 
     // ---------- Dotyk: suwak trybu ----------
 
-    /** Dotknięcie w punkcie widoku. Zwraca true, gdy trafiło w suwak trybu. */
-    fun handleTap(x: Float, y: Float): Boolean {
+    /**
+     * Dotknięcie w punkcie widoku. Zwraca TAP_MODE (suwak trybu), TAP_VIDEO (przycisk „Wideo”
+     * na postoju) albo TAP_NONE.
+     */
+    fun handleTap(x: Float, y: Float): Int {
         val vx = (x - originX) / scale
         val vy = (y - originY) / scale
         for (i in 0 until 3) {
@@ -190,17 +201,21 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
             if (!r.isEmpty && vx >= r.left - 6f && vx <= r.right + 6f && vy >= r.top - 16f && vy <= r.bottom + 16f) {
                 Prefs.setDriveMode(context, MODES[i])
                 invalidate()
-                return true
+                return TAP_MODE
             }
         }
-        return false
+        val v = videoHit
+        if (parkedSince > 0L && !v.isEmpty && vx >= v.left - 10f && vx <= v.right + 10f && vy >= v.top - 14f && vy <= v.bottom + 14f) {
+            return TAP_VIDEO
+        }
+        return TAP_NONE
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> return true
             MotionEvent.ACTION_UP -> {
-                if (handleTap(event.x, event.y)) performClick()
+                if (handleTap(event.x, event.y) != TAP_NONE) performClick()
                 return true
             }
         }
@@ -833,7 +848,30 @@ class TripPanelView(context: Context, private val tracker: TripTracker) : View(c
         val clockW = text.measureText(clock)
         draw(canvas, clock, vw - pad, base, 26f, TEXT, RIGHT, digits)
         var limit = vw - pad - clockW - 22f
-        val note = caption.split(" · ").filter { it.isNotBlank() }.joinToString(" · ")
+        videoHit.setEmpty()
+        if (parkedSince > 0L) {
+            // Na postoju: czas postoju i przycisk „Wideo”.
+            val chipW = measure("Wideo", 23f) + 76f
+            val chipX = limit - chipW
+            box.set(chipX, 16f, chipX + chipW, 62f)
+            fill.color = th.accent
+            canvas.drawRoundRect(box, 23f, 23f, fill)
+            videoHit.set(box)
+            val ink = if (th.diagonal) WHITE else 0xFF04121A.toInt()
+            shape.reset()
+            shape.moveTo(chipX + 24f, 29f)
+            shape.lineTo(chipX + 24f, 49f)
+            shape.lineTo(chipX + 40f, 39f)
+            shape.close()
+            fill.color = ink
+            canvas.drawPath(shape, fill)
+            write(canvas, "Wideo", chipX + 50f, base - 1f, 23f, ink, LEFT)
+            limit = chipX - 18f
+            val secs = ((SystemClock.elapsedRealtime() - parkedSince) / 1000).coerceAtLeast(0)
+            val parkedW = write(canvas, "Postój %d:%02d".format(secs / 60, secs % 60), limit, base - 1f, 23f, th.muted, RIGHT)
+            limit -= parkedW + 30f
+        }
+        val note = if (parkedSince > 0L) "" else caption.split(" · ").filter { it.isNotBlank() }.joinToString(" · ")
         if (note.isNotEmpty()) {
             val noteW = write(canvas, note, limit, base - 1f, 23f, th.muted, RIGHT, maxWidth = vw * 0.3f)
             limit -= noteW + 30f

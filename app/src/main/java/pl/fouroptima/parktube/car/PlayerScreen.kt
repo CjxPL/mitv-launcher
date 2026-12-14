@@ -35,6 +35,20 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
 
     init {
         lifecycle.addObserver(this)
+        renderer.onNotice = { CarToast.makeText(carContext, it, CarToast.LENGTH_SHORT).show() }
+        renderer.onMenu = { item ->
+            when (item) {
+                CarMenuView.Item.BACK -> renderer.goBack()
+                CarMenuView.Item.SERVICES -> openServices()
+                CarMenuView.Item.SEARCH -> openSearch()
+                CarMenuView.Item.RELOAD -> renderer.reload()
+                CarMenuView.Item.PANEL -> renderer.showPanel()
+                CarMenuView.Item.VIDEO -> renderer.showVideo()
+                CarMenuView.Item.MODE -> Prefs.nextDriveMode(carContext)
+                CarMenuView.Item.CAR_DATA -> screenManager.push(CarDataScreen(carContext))
+                CarMenuView.Item.CLOSE -> Unit
+            }
+        }
     }
 
     override fun onCreate(owner: LifecycleOwner) {
@@ -56,21 +70,14 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
 
     /** Pełny ekran (kategoria nawigacji). */
     private fun fullScreenTemplate(): Template {
+        // Android Auto wymaga co najmniej jednego przycisku: „P” otwiera i zamyka menu ParkTube.
         val actions = ActionStrip.Builder()
-            .addAction(iconAction(R.drawable.ic_back) { renderer.goBack() })
-            .addAction(iconAction(R.drawable.ic_home) { openServices() })
-            .addAction(iconAction(R.drawable.ic_search) { openSearch() })
-            .addAction(iconAction(R.drawable.ic_refresh) { renderer.reload() })
+            .addAction(iconAction(R.drawable.ic_notification) { renderer.toggleMenu() })
             .build()
 
         // PAN włącza przewijanie gestem (onScroll / onFling) na ekranie auta.
         val mapActions = ActionStrip.Builder()
             .addAction(Action.PAN)
-            .addAction(iconAction(R.drawable.ic_mode) {
-                val mode = Prefs.nextDriveMode(carContext)
-                CarToast.makeText(carContext, "Tryb panelu: " + Prefs.driveModeName(mode), CarToast.LENGTH_SHORT).show()
-            })
-            .addAction(iconAction(R.drawable.ic_info) { screenManager.push(CarDataScreen(carContext)) })
             .build()
 
         return NavigationTemplate.Builder()

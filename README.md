@@ -52,13 +52,13 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 ### 5. Uruchom w aucie
 
 1. Podłącz telefon do auta i otwórz ParkTube na ekranie Android Auto.
-2. Obraz pojawi się, gdy auto stoi co najmniej 3 sekundy.
+2. Po zatrzymaniu auta (co najmniej 3 sekundy) panel podróży zostaje na ekranie. Wideo włączasz przyciskiem „Wideo” w prawym górnym rogu panelu, a po ruszeniu panel wraca sam. Gdy panel podróży jest wyłączony w aplikacji na telefonie, wideo pojawia się samo po 3 sekundach postoju.
 
 ## Korzystanie
 
 - **Logowanie:** zaloguj się do serwisu w aplikacji na telefonie, potem w aucie stuknij „Odśwież”. Lista serwisów na telefonie pokazuje ich ikony i status: „Zalogowano”. YouTube i Netflix aplikacja sprawdza sama. W pozostałych serwisach przy wyjściu z okna logowania pyta, czy jesteś zalogowany, i zapamiętuje odpowiedź. W aucie zalogowane serwisy są na początku listy.
 - **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
-- **Sterowanie:** stuknięcie to kliknięcie. Przewijanie działa po włączeniu trybu przesuwania. Przyciski: wstecz, serwisy, szukaj / wpisz tekst, odśwież.
+- **Sterowanie:** przycisk „P” albo stuknięcie w obraz otwiera pasek menu ParkTube na górze ekranu: Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb i Dane z auta. Pasek chowa się po 5 sekundach. Gdy pasek jest otwarty, stuknięcie w obraz klika w stronę. Przewijanie działa po włączeniu trybu przesuwania (przycisk Android Auto).
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 
 ## Aktualizacja
@@ -82,9 +82,9 @@ Po ruszeniu zamiast wideo pojawia się panel podróży. Cały ekran zmienia kolo
 
 **Podgląd bez auta:** na ekranie głównym aplikacji stuknij „Podgląd panelu podróży (bez auta)”. Panel otworzy się poziomo na telefonie z udawaną jazdą (ruszenie, zakręt, hamowanie, postój). Możesz przełączać tryby suwakiem i włączyć dźwięk.
 
-**Test danych z auta:** w aucie przycisk „i” po prawej stronie ekranu otwiera listę danych, które samochód przekazuje przez Android Auto (model, paliwo i zasięg, przebieg, prędkość, czujniki, lokalizacja). Wynik ostatniego testu widać też na ekranie głównym aplikacji na telefonie.
+**Test danych z auta:** w aucie pozycja „Dane z auta” w menu ParkTube otwiera listę danych, które samochód przekazuje przez Android Auto (model, paliwo i zasięg, przebieg, prędkość, czujniki, lokalizacja). Wynik ostatniego testu widać też na ekranie głównym aplikacji na telefonie.
 
-**Tryby panelu:** Eco, Normal i Sport. Przełączasz je suwakiem w lewym dolnym rogu panelu (dotknij nazwy trybu), w aucie także przyciskiem z tarczą po prawej stronie ekranu albo w aplikacji na telefonie.
+**Tryby panelu:** Eco, Normal i Sport. Przełączasz je suwakiem w lewym dolnym rogu panelu (dotknij nazwy trybu), w aucie także pozycją „Tryb” w menu ParkTube albo w aplikacji na telefonie.
 
 - **Eco:** ostrzejsze progi płynności (0,10 i 0,20 g) i udział czasu jazdy płynnej.
 - **Normal:** progi 0,15 i 0,30 g, na środku wynik płynności.
