@@ -15,8 +15,8 @@ android {
         applicationId = "pl.fouroptima.parktube"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.13.1"
+        versionCode = 21
+        versionName = "0.13.2"
     }
 
     // Stały klucz, żeby kolejne wersje instalowały się jako aktualizacja.
@@ -50,6 +50,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-common:2.8.7")
     // Klient ADB (debugowanie bezprzewodowe) — zastępuje Shizuku; przejrzany pod kątem bezpieczeństwa
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    // Własny Conscrypt: systemowy na Androidzie 16 nie ma metody potrzebnej do parowania ADB.
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
     implementation("org.bouncycastle:bcprov-jdk15to18:1.81")
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
 }
