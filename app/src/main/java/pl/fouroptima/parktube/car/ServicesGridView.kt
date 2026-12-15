@@ -54,7 +54,7 @@ class ServicesGridView(context: Context) : View(context) {
     private var maxScroll = 0f
 
     /** Czy wybór jest teraz dozwolony (tylko na postoju). */
-    var enabled = true
+    var pickable = true
         set(value) { field = value; invalidate() }
 
     fun open() {
@@ -84,7 +84,7 @@ class ServicesGridView(context: Context) : View(context) {
     fun tap(x: Float, y: Float): Tap {
         if (closeHit.contains(x, y)) return Tap.Close
         val hit = hits.firstOrNull { it.first.contains(x, y) } ?: return Tap.None
-        return if (enabled) Tap.Pick(hit.second) else Tap.Blocked
+        return if (pickable) Tap.Pick(hit.second) else Tap.Blocked
     }
 
     /** Przewijanie, gdy kafelki nie mieszczą się na niskim ekranie. */
@@ -115,7 +115,7 @@ class ServicesGridView(context: Context) : View(context) {
         val fm = text.fontMetrics
         val headMid = t + pad + headH / 2
         canvas.drawText("Serwisy", l + pad, headMid - (fm.ascent + fm.descent) / 2, text)
-        if (!enabled) {
+        if (!pickable) {
             val titleW = text.measureText("Serwisy")
             text.typeface = font
             text.textSize = 24f * u
@@ -165,7 +165,7 @@ class ServicesGridView(context: Context) : View(context) {
             stroke.strokeWidth = (if (active) 3f else 1.5f) * u
             canvas.drawRoundRect(box, r, r, stroke)
 
-            val alpha = if (enabled) 255 else 110
+            val alpha = if (pickable) 255 else 110
             val icon = min(112f * u, tileH * 0.42f)
             val cx = box.centerX()
             val content = icon + 10f * u + 32f * u + 8f * u + 22f * u

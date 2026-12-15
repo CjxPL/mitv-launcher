@@ -266,7 +266,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     fun openServicesGrid() {
         menu?.hideNow()
         grid?.let {
-            it.enabled = !blocked
+            it.pickable = !blocked
             it.open()
         }
     }
@@ -308,7 +308,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
             parkedSince = SystemClock.elapsedRealtime()
         }
         this.blocked = blocked
-        grid?.enabled = !blocked
+        grid?.pickable = !blocked
         this.blockReason = reason
         this.audioWhileDriving = audioWhileDriving
         applyBlockedState()
