@@ -58,7 +58,7 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 
 - **Logowanie:** zaloguj się do serwisu w aplikacji na telefonie, potem w aucie stuknij „Odśwież”. Lista serwisów na telefonie pokazuje ich ikony i status: „Zalogowano”. YouTube i Netflix aplikacja sprawdza sama. W pozostałych serwisach przy wyjściu z okna logowania pyta, czy jesteś zalogowany, i zapamiętuje odpowiedź. W aucie zalogowane serwisy są na początku listy.
 - **Serwisy:** przycisk z domkiem otwiera listę serwisów (YouTube, Netflix, Prime Video, Disney+, HBO Max, Canal+, SkyShowtime, Player, TVP VOD, CDA). Nie każdy serwis zadziała, bo część wymaga własnej aplikacji.
-- **Sterowanie:** przycisk „P” albo stuknięcie w obraz otwiera pasek menu ParkTube na górze ekranu: Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb i Dane z auta. Pasek chowa się po 5 sekundach. Gdy pasek jest otwarty, stuknięcie w obraz klika w stronę. Przewijanie działa po włączeniu trybu przesuwania (przycisk Android Auto).
+- **Sterowanie:** przycisk z logo ParkTube albo stuknięcie w obraz otwiera pasek menu ParkTube na górze ekranu: Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb i Dane z auta. Pasek chowa się po 5 sekundach. Gdy pasek jest otwarty, stuknięcie w obraz klika w stronę. Przewijanie działa po włączeniu trybu przesuwania (przycisk Android Auto).
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 
 ## Aktualizacja

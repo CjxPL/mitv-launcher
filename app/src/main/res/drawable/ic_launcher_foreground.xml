@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Litera P (parking) z przyciskiem odtwarzania w środku: wideo na postoju. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFF2F4F7" android:fillType="evenOdd" android:pathData="M36,36 a6,6 0 0 1 6,-6 L55,30 a17,17 0 0 1 0,34 L48,64 L48,72 a6,6 0 0 1 -12,0 Z M46,37 L46,57 L63,47 Z" />
-    <path android:fillColor="#FF3DDC97" android:pathData="M49.5,41.6 L49.5,52.4 L58.6,47 Z" />
+    <group android:scaleX="0.1406" android:scaleY="0.1406" android:translateX="18" android:translateY="18">
+        <path android:fillColor="#FF1B4F66" android:strokeColor="#FF1B4F66" android:strokeWidth="44" android:strokeLineJoin="round" android:fillAlpha="1" android:strokeAlpha="1" android:pathData="M156,170 L156,342 L264,256 Z" />
+        <path android:fillColor="#FF2BA6B4" android:strokeColor="#FF2BA6B4" android:strokeWidth="44" android:strokeLineJoin="round" android:fillAlpha="1" android:strokeAlpha="1" android:pathData="M208,170 L208,342 L316,256 Z" />
+        <path android:fillColor="#FF5CF2C0" android:strokeColor="#FF5CF2C0" android:strokeWidth="44" android:strokeLineJoin="round" android:fillAlpha="1" android:strokeAlpha="1" android:pathData="M260,170 L260,342 L368,256 Z" />
+    </group>
 </vector>

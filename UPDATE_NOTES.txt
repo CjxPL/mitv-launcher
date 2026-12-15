@@ -1,3 +1,2 @@
-Nowe menu w aucie: jeden przycisk „P”, pasek z podpisami
-Panel zostaje na postoju, wideo włączasz przyciskiem „Wideo”
-Tryb i Dane z auta przeniesione do menu
+Nowa ikona aplikacji
+Pasek menu w aucie jest nieprzezroczysty i czytelny

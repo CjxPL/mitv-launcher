@@ -182,7 +182,7 @@ class MainActivity : Activity() {
 
                 Serwisy: w aucie przycisk z domkiem otwiera listę serwisów. Nie każdy serwis musi działać — część wymaga własnej aplikacji.
 
-                Sterowanie w aucie: przycisk „P” albo stuknięcie w obraz otwiera menu ParkTube (Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb, Dane z auta). Przy otwartym menu stuknięcie klika w stronę.
+                Sterowanie w aucie: przycisk z logo ParkTube albo stuknięcie w obraz otwiera menu ParkTube (Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb, Dane z auta). Przy otwartym menu stuknięcie klika w stronę.
             """.trimIndent()
         })
 
@@ -290,7 +290,7 @@ class MainActivity : Activity() {
         val location = if (gps) "✅ Lokalizacja: zgoda nadana" else "⚠️ Brak zgody na lokalizację — bez niej wideo może być stale zablokowane"
         val carData = getSharedPreferences("parktube", MODE_PRIVATE).getString("car_data_report", null)
         val carText = if (carData == null) {
-            "\n\nDane z auta: test jeszcze nie był uruchomiony (w aucie menu „P” → „Dane z auta”)."
+            "\n\nDane z auta: test jeszcze nie był uruchomiony (w aucie menu ParkTube → „Dane z auta”)."
         } else "\n\nDane z auta (ostatni test):\n$carData"
         status.text = "$location\nTło podczas jazdy: $background$carText"
     }

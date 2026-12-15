@@ -11,7 +11,7 @@ import pl.fouroptima.parktube.R
 
 /**
  * Pasek menu ParkTube rysowany na górze obrazu, z dala od szyny Android Auto.
- * Pokazuje się po stuknięciu w obraz albo w przycisk „P”, chowa po 5 s bez dotyku.
+ * Pokazuje się po stuknięciu w obraz albo w przycisk z logo ParkTube, chowa po 5 s bez dotyku.
  */
 class CarMenuView(context: Context) : View(context) {
 
@@ -23,7 +23,7 @@ class CarMenuView(context: Context) : View(context) {
 
     private companion object {
         const val HIDE_MS = 5_000L
-        const val BG = 0xE0080F24.toInt()
+        const val BG = 0xFF080F24.toInt()
         const val BORDER = 0xFF2B4178.toInt()
         const val TEXT = 0xFFEAF2FF.toInt()
         const val DIM = 0x66EAF2FF

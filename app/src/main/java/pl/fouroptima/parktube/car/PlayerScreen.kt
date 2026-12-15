@@ -70,7 +70,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
 
     /** Pełny ekran (kategoria nawigacji). */
     private fun fullScreenTemplate(): Template {
-        // Android Auto wymaga co najmniej jednego przycisku: „P” otwiera i zamyka menu ParkTube.
+        // Android Auto wymaga co najmniej jednego przycisku: logo ParkTube otwiera i zamyka menu ParkTube.
         val actions = ActionStrip.Builder()
             .addAction(iconAction(R.drawable.ic_notification) { renderer.toggleMenu() })
             .build()
