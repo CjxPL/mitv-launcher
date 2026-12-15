@@ -72,6 +72,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     private var overlayImage: ImageView? = null
     private var tripPanel: TripPanelView? = null
     private var menu: CarMenuView? = null
+    private var grid: ServicesGridView? = null
 
     /** Wybór z menu ParkTube (obsługuje PlayerScreen). */
     var onMenu: ((CarMenuView.Item) -> Unit)? = null
@@ -142,6 +143,22 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     override fun onStableAreaChanged(stableArea: Rect) = Unit
 
     override fun onClick(x: Float, y: Float) {
+        // 0. Siatka serwisów zasłania wszystko poza menu.
+        val g = grid
+        if (g != null && g.visibility == View.VISIBLE) {
+            when (val tap = g.tap(x, y)) {
+                is ServicesGridView.Tap.Close -> g.close()
+                is ServicesGridView.Tap.Blocked -> onNotice?.invoke("Wybór serwisu tylko na postoju")
+                is ServicesGridView.Tap.Pick -> {
+                    g.close()
+                    openService(tap.service)
+                    // Wybór serwisu na postoju oznacza chęć oglądania.
+                    if (!blocked) showVideo()
+                }
+                else -> Unit
+            }
+            return
+        }
         val m = menu
         // 1. Pasek menu ParkTube.
         if (m != null && m.covers(x, y)) {
@@ -183,6 +200,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
     }
 
     override fun onScroll(distanceX: Float, distanceY: Float) {
+        grid?.takeIf { it.visibility == View.VISIBLE }?.let { it.scrollBy(distanceY); return }
         if (blocked || fullscreenView != null || overlay?.visibility == View.VISIBLE) return
         val dx = (distanceX / density).toInt()
         val dy = (distanceY / density).toInt()
@@ -244,6 +262,15 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         webView?.loadUrl(url)
     }
 
+    /** Pokazuje siatkę serwisów na ekranie auta. */
+    fun openServicesGrid() {
+        menu?.hideNow()
+        grid?.let {
+            it.enabled = !blocked
+            it.open()
+        }
+    }
+
     fun toggleMenu() {
         menu?.toggle()
         syncMenu()
@@ -281,6 +308,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
             parkedSince = SystemClock.elapsedRealtime()
         }
         this.blocked = blocked
+        grid?.enabled = !blocked
         this.blockReason = reason
         this.audioWhileDriving = audioWhileDriving
         applyBlockedState()
@@ -352,6 +380,8 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         }
         overlayView.addView(caption, matchParent())
         rootLayout.addView(overlayView, matchParent())
+        val gridView = ServicesGridView(ctx).apply { visibility = View.GONE }
+        rootLayout.addView(gridView, matchParent())
         val menuView = CarMenuView(ctx)
         rootLayout.addView(menuView, matchParent())
 
@@ -367,6 +397,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlayImage = image
         tripPanel = panel
         menu = menuView
+        grid = gridView
 
         applyUserAgent()
         web.loadUrl(currentUrl)
@@ -474,6 +505,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         c.setPadding(left, top, right, bottom)
         tripPanel?.setPadding(left, top, right, bottom)
         menu?.setPadding(left, top, right, bottom)
+        grid?.setPadding(left, top, right, bottom)
     }
 
     private fun tearDown() {
@@ -496,6 +528,7 @@ class WebSurfaceRenderer(private val context: Context) : SurfaceCallback {
         overlayImage = null
         tripPanel = null
         menu = null
+        grid = null
         virtualDisplay?.release()
         virtualDisplay = null
     }

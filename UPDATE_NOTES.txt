@@ -1,3 +1,2 @@
-Jaśniejszy ekran aktualizacji: przycisk „Instaluj dalej”
-Nowa ikona aplikacji
-Pasek menu w aucie jest nieprzezroczysty i czytelny
+Serwisy w aucie w siatce z oryginalnymi ikonami
+Zalogowane serwisy na początku, oglądany w zielonej ramce

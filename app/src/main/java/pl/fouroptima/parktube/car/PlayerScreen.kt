@@ -96,7 +96,7 @@ class PlayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     }
 
     private fun openServices() {
-        screenManager.push(ServicesScreen(carContext) { service -> renderer.openService(service) })
+        renderer.openServicesGrid()
     }
 
     private fun requestMissingPermissions() {
