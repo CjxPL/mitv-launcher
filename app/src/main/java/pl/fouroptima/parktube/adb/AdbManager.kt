@@ -89,20 +89,38 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
      * Wykonuje jedno polecenie powłoki i zwraca jego wyjście.
      * Wymaga wcześniejszego połączenia (pair + autoConnect).
      */
-    fun runCommand(command: String): String {
+    /**
+     * Wykonuje polecenie w powłoce. Po przekroczeniu czasu zamyka strumień i rzuca wyjątek,
+     * żeby zawieszona powłoka (np. odmowa uprawnienia na Xiaomi) nie blokowała aplikacji.
+     */
+    fun runCommand(command: String, timeoutMs: Long = 20_000): String {
         val stream: AdbStream = openStream(LocalServices.SHELL)
-        return try {
-            stream.openOutputStream().use { out ->
-                out.write((command + "\nexit\n").toByteArray())
-                out.flush()
-            }
-            stream.openInputStream().readBytes().toString(Charsets.UTF_8)
-        } finally {
+        val result = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        val error = java.util.concurrent.atomic.AtomicReference<Exception?>(null)
+        val worker = Thread {
             try {
-                stream.close()
-            } catch (_: Exception) {
+                stream.openOutputStream().use { out ->
+                    out.write((command + "\nexit\n").toByteArray())
+                    out.flush()
+                }
+                result.set(stream.openInputStream().readBytes().toString(Charsets.UTF_8))
+            } catch (e: Exception) {
+                error.set(e)
             }
         }
+        worker.start()
+        worker.join(timeoutMs)
+        val timedOut = worker.isAlive
+        try {
+            stream.close()
+        } catch (_: Exception) {
+        }
+        if (timedOut) {
+            worker.interrupt()
+            throw java.util.concurrent.TimeoutException("Brak odpowiedzi telefonu na polecenie")
+        }
+        error.get()?.let { throw it }
+        return result.get() ?: ""
     }
 
     companion object {

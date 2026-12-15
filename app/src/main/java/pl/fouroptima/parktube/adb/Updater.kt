@@ -124,7 +124,7 @@ object Updater {
     fun grantSecureSettings(ctx: Context, adb: AdbManager): Boolean {
         if (hasSecureSettings(ctx)) return true
         try {
-            adb.runCommand("pm grant ${ctx.packageName} android.permission.WRITE_SECURE_SETTINGS")
+            adb.runCommand("pm grant ${ctx.packageName} android.permission.WRITE_SECURE_SETTINGS", 8_000)
         } catch (_: Exception) {
         }
         return hasSecureSettings(ctx)

@@ -213,6 +213,7 @@ class UpdateActivity : Activity() {
 
     /** Za pierwszym razem: uprawnienie do samodzielnego włączania debugowania. */
     private fun grantOrAsk(adb: AdbManager) {
+        ui { showNote("Sprawdzam zgodę na automatyczne aktualizacje…", MUTED) }
         if (Updater.hasSecureSettings(this) || Updater.skipGrant(this) || Updater.grantSecureSettings(this, adb)) {
             runInstall()
             return
@@ -250,7 +251,14 @@ class UpdateActivity : Activity() {
         try {
             if (!adb.isConnected && !adb.autoConnect(this, 10_000)) return@work fail(3, "Połączenie przerwane.")
             installLaunched = true
-            Installer.installStaged(this, adb)
+            try {
+                Installer.installStaged(this, adb)
+            } catch (_: java.util.concurrent.TimeoutException) {
+                // Powłoka nie odpowiedziała: połącz od nowa i spróbuj jeszcze raz.
+                try { adb.disconnect() } catch (_: Exception) {}
+                if (!adb.autoConnect(this, 10_000)) return@work fail(3, "Połączenie przerwane.")
+                Installer.installStaged(this, adb)
+            }
         } catch (e: Exception) {
             installLaunched = false
             fail(3, "Instalacja nieudana: ${e.message}")
@@ -335,8 +343,7 @@ class UpdateActivity : Activity() {
             setPadding(0, (6 * dp).toInt(), 0, (18 * dp).toInt())
         }
         row.addView(TextView(this).apply {
-            text = "P"
-            typeface = digits
+            text = "▶"
             textSize = 18f
             setTextColor(INK)
             gravity = Gravity.CENTER

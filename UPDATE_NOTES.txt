@@ -1,2 +1,3 @@
+Aktualizacja nie zawiesza się już przed instalacją
 Nowa ikona aplikacji
 Pasek menu w aucie jest nieprzezroczysty i czytelny
