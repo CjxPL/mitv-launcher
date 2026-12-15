@@ -33,7 +33,7 @@ class LoginActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        service = Services.byId(intent.getStringExtra(EXTRA_SERVICE))
+        service = Services.byId(this, intent.getStringExtra(EXTRA_SERVICE))
         ServiceStatus.markLoginVisit(this, service.id)
         title = "Logowanie: " + service.name
 

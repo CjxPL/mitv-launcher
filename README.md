@@ -61,6 +61,10 @@ Android Auto pokazuje tylko aplikacje zainstalowane ze Sklepu Play. Kreator inst
 - **Sterowanie:** przycisk z logo ParkTube albo stuknięcie w obraz otwiera pasek menu ParkTube na górze ekranu: Wstecz, Serwisy, Szukaj, Odśwież, Panel lub Wideo, Tryb i Dane z auta. Pasek chowa się po 5 sekundach. Gdy pasek jest otwarty, stuknięcie w obraz klika w stronę. Przewijanie działa po włączeniu trybu przesuwania (przycisk Android Auto).
 - **Dźwięk w czasie jazdy:** w aplikacji na telefonie możesz zostawić dźwięk po ruszeniu. Obraz i tak zostanie zasłonięty.
 
+## Własne serwisy
+
+Na liście serwisów w telefonie stuknij „+ Dodaj serwis”, wpisz adres strony (np. pluto.tv) i nazwę. Serwis pojawi się w siatce w aucie. Stuknięcie w swój serwis na liście pozwala go zalogować, zmienić nazwę, przenieść na początek siatki albo usunąć. Działają tylko serwisy, które pozwalają oglądać na swojej stronie internetowej, a nie wyłącznie w aplikacji.
+
 ## Aktualizacja
 
 Od wersji 0.14.0 nowa wersja pokazuje się na ekranie głównym aplikacji. Stuknij „Aktualizuj”: ParkTube sam pobierze plik, włączy debugowanie bezprzewodowe, połączy się bez kodu, zainstaluje się z oznaczeniem Google Play i wyłączy debugowanie. Potwierdzasz tylko systemowe okno instalacji. Telefon musi być w Wi-Fi.

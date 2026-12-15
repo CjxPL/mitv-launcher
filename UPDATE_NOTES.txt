@@ -1,2 +1,2 @@
+Własne serwisy: „+ Dodaj serwis” na liście w telefonie
 Serwisy w aucie w siatce z oryginalnymi ikonami
-Zalogowane serwisy na początku, oglądany w zielonej ramce

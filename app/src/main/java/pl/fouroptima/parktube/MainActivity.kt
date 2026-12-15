@@ -80,7 +80,9 @@ class MainActivity : Activity() {
             textSize = 18f
             setPadding(0, pad, 0, 0)
         })
-        Services.ALL.forEach { service -> layout.addView(serviceRow(service, pad)) }
+        servicesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        layout.addView(servicesBox)
+        servicesPad = pad
 
         layout.addView(TextView(this).apply {
             text = "Ustawienia"
@@ -195,10 +197,55 @@ class MainActivity : Activity() {
         if (pl.fouroptima.parktube.adb.Updater.finishIfUpdated(this)) UpdateActivity.open(this, done = true)
         updateCard.refresh()
         refreshStatus()
+        rebuildServices()
         refreshServices()
     }
 
     private val serviceViews = mutableMapOf<String, Pair<TextView, Button>>()
+    private lateinit var servicesBox: LinearLayout
+    private var servicesPad = 0
+
+    /** Lista serwisów od nowa: wbudowane, własne i przycisk „Dodaj serwis”. */
+    private fun rebuildServices() {
+        servicesBox.removeAllViews()
+        serviceViews.clear()
+        Services.all(this).forEach { servicesBox.addView(serviceRow(it, servicesPad)) }
+        servicesBox.addView(Button(this).apply {
+            text = "+ Dodaj serwis"
+            isAllCaps = false
+            setOnClickListener { startActivity(Intent(this@MainActivity, AddServiceActivity::class.java)) }
+        })
+    }
+
+    /** Szczegóły własnego serwisu: zaloguj, zmień nazwę, na początek siatki, usuń. */
+    private fun customServiceMenu(service: Service) {
+        val pinned = CustomServices.isPinned(this, service.id)
+        val items = arrayOf("Zaloguj", "Zmień nazwę", if (pinned) "Zdejmij z początku siatki" else "Na początek siatki", "Usuń serwis")
+        android.app.AlertDialog.Builder(this)
+            .setTitle(service.name + " · " + (Uri.parse(service.url).host ?: service.url))
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> startActivity(Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_SERVICE, service.id))
+                    1 -> {
+                        val input = android.widget.EditText(this).apply { setText(service.name); setSelection(text.length) }
+                        android.app.AlertDialog.Builder(this)
+                            .setTitle("Nazwa w aucie")
+                            .setView(input)
+                            .setPositiveButton("Zapisz") { _, _ -> CustomServices.rename(this, service.id, input.text.toString()); rebuildServices(); refreshServices() }
+                            .setNegativeButton("Anuluj", null)
+                            .show()
+                    }
+                    2 -> { CustomServices.setPinned(this, service.id, !pinned); rebuildServices(); refreshServices() }
+                    3 -> android.app.AlertDialog.Builder(this)
+                        .setTitle("Usunąć ${service.name}?")
+                        .setMessage("Serwis zniknie z listy i z siatki w aucie.")
+                        .setPositiveButton("Usuń") { _, _ -> CustomServices.remove(this, service.id); rebuildServices(); refreshServices() }
+                        .setNegativeButton("Anuluj", null)
+                        .show()
+                }
+            }
+            .show()
+    }
 
     /** Wiersz serwisu: ikona, nazwa, status logowania i przycisk. */
     private fun serviceRow(service: Service, pad: Int): LinearLayout {
@@ -213,8 +260,9 @@ class MainActivity : Activity() {
             }
         }
         ServiceIcons.load(this, service) { icon.setImageBitmap(it) }
+        val custom = CustomServices.isCustom(service.id)
         val name = TextView(this).apply {
-            text = service.name
+            text = if (custom) service.name + "  · Twój" else service.name
             textSize = 17f
         }
         val state = TextView(this).apply { textSize = 13f }
@@ -234,6 +282,7 @@ class MainActivity : Activity() {
         }
         serviceViews[service.id] = state to button
         return LinearLayout(this).apply {
+            if (custom) setOnClickListener { customServiceMenu(service) }
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, pad / 2, 0, pad / 2)
@@ -244,7 +293,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshServices() {
-        Services.ALL.forEach { service ->
+        Services.all(this).forEach { service ->
             val (state, button) = serviceViews[service.id] ?: return@forEach
             val (label, color) = ServiceStatus.label(this, service)
             state.text = label

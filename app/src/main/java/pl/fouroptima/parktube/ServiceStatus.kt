@@ -83,8 +83,9 @@ object ServiceStatus {
 
     /** Kolejność w aucie: najpierw zalogowane, potem te, do których się logowałeś, potem reszta. */
     fun sortedForCar(ctx: Context): List<Service> =
-        Services.ALL.sortedBy { s ->
+        Services.all(ctx).sortedBy { s ->
             when {
+                CustomServices.isPinned(ctx, s.id) -> -1
                 state(ctx, s) == State.LOGGED_IN -> 0
                 state(ctx, s) == State.UNKNOWN && lastLoginVisit(ctx, s.id) > 0 -> 1
                 else -> 2
@@ -106,6 +107,25 @@ object ServiceIcons {
     fun cached(ctx: Context, service: Service): Bitmap? {
         val f = file(ctx, service.id)
         return if (f.exists()) BitmapFactory.decodeFile(f.path) else null
+    }
+
+    /** Pobiera ikonę strony bez zapisywania (podgląd przy dodawaniu serwisu). */
+    fun loadUncached(ctx: Context, service: Service, onReady: (Bitmap) -> Unit) {
+        executor.execute {
+            val host = Uri.parse(service.url).host ?: return@execute
+            val bmp = try {
+                val conn = URL("https://www.google.com/s2/favicons?sz=128&domain=" + host)
+                    .openConnection() as HttpURLConnection
+                conn.connectTimeout = 8_000
+                conn.readTimeout = 8_000
+                val bytes = conn.inputStream.use { it.readBytes() }
+                conn.disconnect()
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            } catch (_: Exception) {
+                null
+            }
+            if (bmp != null) main.post { onReady(bmp) }
+        }
     }
 
     /** Zwraca ikonę z pamięci albo pobiera ją w tle i oddaje przez [onReady] na głównym wątku. */

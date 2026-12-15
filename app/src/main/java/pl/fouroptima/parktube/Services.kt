@@ -25,9 +25,16 @@ object Services {
         Service("cda", "CDA", "https://www.cda.pl/", desktop = false),
     )
 
-    fun byId(id: String?): Service = ALL.firstOrNull { it.id == id } ?: ALL.first()
+    /** Wbudowane i dodane przez użytkownika, w kolejności do pokazania. */
+    fun all(ctx: Context): List<Service> {
+        val custom = CustomServices.list(ctx)
+        val pinned = custom.filter { CustomServices.isPinned(ctx, it.id) }
+        return pinned + ALL + (custom - pinned.toSet())
+    }
 
-    fun current(ctx: Context): Service = byId(Prefs.serviceId(ctx))
+    fun byId(ctx: Context, id: String?): Service = all(ctx).firstOrNull { it.id == id } ?: ALL.first()
+
+    fun current(ctx: Context): Service = byId(ctx, Prefs.serviceId(ctx))
 
     /** Identyfikator przeglądarki: bez znacznika WebView, a dla trybu „komputer" jak Chrome na Linuksie. */
     fun userAgent(defaultUa: String, desktop: Boolean): String {

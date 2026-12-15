@@ -63,6 +63,10 @@ Android Auto only shows apps installed from Google Play. The wizard reinstalls P
 - **Controls:** the ParkTube logo button or a tap on the picture opens the ParkTube menu bar at the top of the screen: Back, Services, Search, Reload, Panel or Video, Mode and Car data. The bar hides after 5 seconds. While it is open, a tap on the picture clicks the page. Scrolling works after turning on pan mode (Android Auto button).
 - **Audio while driving:** in the phone app you can keep the sound on after you pull away. The picture is still covered.
 
+## Your own services
+
+In the phone app tap "+ Dodaj serwis" (Add service) under the service list, enter the website address (e.g. pluto.tv) and a name. The service shows up in the grid in the car. Tap your service in the list to log in, rename it, move it to the start of the grid or remove it. Only services that let you watch on their website (not only in their app) work.
+
 ## Updating
 
 From version 0.14.0 a new version shows up on the app's main screen. Tap "Aktualizuj" (Update): ParkTube downloads the file, turns on wireless debugging, connects without a code, installs itself with the Google Play attribution and turns debugging off again. You only confirm the system install dialog. The phone has to be on Wi-Fi.

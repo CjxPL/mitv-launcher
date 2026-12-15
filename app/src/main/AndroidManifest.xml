@@ -98,6 +98,13 @@
             android:label="Logowanie" />
 
         <activity
+            android:name=".AddServiceActivity"
+            android:exported="false"
+            android:label="Dodaj serwis"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <activity
             android:name=".UpdateActivity"
             android:exported="false"
             android:label="Aktualizacja"
