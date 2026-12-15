@@ -221,18 +221,18 @@ class UpdateActivity : Activity() {
         waitingForSettings = true
         ui {
             showNote(
-                "Telefon nie pozwolił na automatyczne aktualizacje. Na Xiaomi włącz w opcjach programisty " +
-                    "„Debugowanie USB (ustawienia zabezpieczeń)” i wróć tutaj. Bez tego każda aktualizacja " +
-                    "będzie wymagała ręcznego włączenia debugowania.",
+                "Instalacja może iść dalej. Telefon nie pozwolił tylko na to, żeby ParkTube sam włączał " +
+                    "debugowanie przy następnych aktualizacjach. Jeśli chcesz to zmienić, włącz w opcjach " +
+                    "programisty „Debugowanie USB (ustawienia zabezpieczeń)” i wróć tutaj.",
                 AMBER,
             )
             showActions(
-                primary("Otwórz opcje programisty") { openDeveloperSettings() },
-                ghost("Pomiń, aktualizuję ręcznie") {
+                primary("Instaluj dalej") {
                     Updater.setSkipGrant(this, true)
                     waitingForSettings = false
                     runInstall()
                 },
+                ghost("Otwórz opcje programisty") { openDeveloperSettings() },
             )
         }
     }
